@@ -70,6 +70,11 @@ export default async function AdminPage() {
         <p className="text-sm text-muted-foreground">
           Moderation tools and quick stats.
         </p>
+        <div className="mt-3">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/audit">View audit log</Link>
+          </Button>
+        </div>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

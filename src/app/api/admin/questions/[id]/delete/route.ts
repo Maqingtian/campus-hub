@@ -1,7 +1,9 @@
+import { AuditAction } from "@prisma/client"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { requireAdmin } from "@/lib/authz"
+import { writeAudit } from "@/lib/services/audit"
 import { softDeleteQuestion } from "@/lib/services/admin"
 
 export const dynamic = "force-dynamic"
@@ -14,9 +16,9 @@ type RouteContext = {
   params: { id: string }
 }
 
-export async function POST(_: Request, context: RouteContext) {
+export async function POST(req: Request, context: RouteContext) {
   try {
-    await requireAdmin()
+    const session = await requireAdmin()
     const parsed = paramsSchema.safeParse(context.params)
     if (!parsed.success) {
       return NextResponse.json(
@@ -26,6 +28,21 @@ export async function POST(_: Request, context: RouteContext) {
     }
 
     await softDeleteQuestion(parsed.data.id)
+    const actorId = (session.user as { id?: string } | undefined)?.id
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null
+    const userAgent = req.headers.get("user-agent")
+
+    if (actorId) {
+      await writeAudit({
+        actorId,
+        action: AuditAction.QUESTION_DELETE,
+        entityType: "Question",
+        entityId: parsed.data.id,
+        ip,
+        userAgent,
+      })
+    }
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error(error)

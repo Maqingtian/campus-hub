@@ -33,6 +33,7 @@ model User {
   activities    Activity[] @relation("UserActivities")
   activitySignups ActivitySignup[]
   notifications Notification[]
+  auditLogs     AuditLog[]
 }
 
 model Account {
@@ -115,6 +116,13 @@ enum NotificationType {
   ACTIVITY_SIGNUP_CANCELED
 }
 
+enum AuditAction {
+  QUESTION_DELETE
+  ANSWER_DELETE
+  ACTIVITY_HIDE
+  ACTIVITY_UNHIDE
+}
+
 model Activity {
   id         String        @id @default(cuid())
   type       ActivityType
@@ -159,6 +167,22 @@ model Notification {
   createdAt DateTime          @default(now())
 
   @@index([userId, isRead, createdAt])
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String
+  actor      User        @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  action     AuditAction
+  entityType String
+  entityId   String
+  metadata   Json?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
 }
 
 model Tag {

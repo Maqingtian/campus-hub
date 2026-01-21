@@ -1,7 +1,9 @@
+import { AuditAction } from "@prisma/client"
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
 import { requireAdmin } from "@/lib/authz"
+import { writeAudit } from "@/lib/services/audit"
 import { setActivityHidden } from "@/lib/services/admin"
 
 export const dynamic = "force-dynamic"
@@ -20,7 +22,7 @@ type RouteContext = {
 
 export async function POST(req: Request, context: RouteContext) {
   try {
-    await requireAdmin()
+    const session = await requireAdmin()
     const paramsParsed = paramsSchema.safeParse(context.params)
     if (!paramsParsed.success) {
       return NextResponse.json(
@@ -39,6 +41,23 @@ export async function POST(req: Request, context: RouteContext) {
     }
 
     await setActivityHidden(paramsParsed.data.id, parsedBody.data.hidden)
+    const actorId = (session.user as { id?: string } | undefined)?.id
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null
+    const userAgent = req.headers.get("user-agent")
+    if (actorId) {
+      await writeAudit({
+        actorId,
+        action: parsedBody.data.hidden
+          ? AuditAction.ACTIVITY_HIDE
+          : AuditAction.ACTIVITY_UNHIDE,
+        entityType: "Activity",
+        entityId: paramsParsed.data.id,
+        metadata: { hidden: parsedBody.data.hidden },
+        ip,
+        userAgent,
+      })
+    }
     return NextResponse.json({ ok: true })
   } catch (error) {
     console.error(error)

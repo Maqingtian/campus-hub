@@ -17,5 +17,5 @@ export async function requireAdmin() {
   if (!isAdmin(session)) {
     throw new Error("Forbidden")
   }
-  return session
+  return session as { user: { id?: string; role?: UserRole } }
 }
