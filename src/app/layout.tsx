@@ -21,10 +21,12 @@ export default async function RootLayout({
         <div className="app-shell">
           <header className="top-nav">
             <nav className="top-nav-links">
-              <Link href="/">问答</Link>
+              <Link href="/">首页</Link>
+              <Link href="/questions">问答</Link>
               <Link href="/activities">活动</Link>
               <Link href="/partners">搭子</Link>
               <Link href="/map">校园地图</Link>
+              <Link href="/me">我的工作台</Link>
               <Link href="/admin">管理台</Link>
             </nav>
             <div className="top-nav-user">

@@ -89,7 +89,7 @@ export function QuestionDetailPage() {
   return (
     <main className="page-panel">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <Link href="/">返回问题列表</Link>
+        <Link href="/questions">返回问题列表</Link>
         <button className="secondary" type="button" onClick={load} disabled={loading}>
           {loading ? "刷新中..." : "刷新"}
         </button>

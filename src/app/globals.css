@@ -150,6 +150,43 @@ button.secondary {
   gap: 8px;
 }
 
+.stat-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.stat-card {
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.stat-card strong {
+  font-size: 24px;
+  color: var(--primary);
+}
+
+.dashboard-grid-two {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.dashboard-line {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.dashboard-line:last-child {
+  border-bottom: 0;
+}
+
 .meta {
   font-size: 12px;
   color: var(--muted);

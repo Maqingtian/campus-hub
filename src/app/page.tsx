@@ -1,5 +1,5 @@
-﻿import { QuestionListPage } from "@/components/questions/question-list-page";
+import { DashboardPage } from "@/components/dashboard/dashboard-page";
 
 export default function HomePage() {
-  return <QuestionListPage />;
+  return <DashboardPage />;
 }
