@@ -1,0 +1,286 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  CANCELED
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum PartnerPostStatus {
+  OPEN
+  CLOSED
+}
+
+enum ReviewType {
+  RECOMMEND
+  WARN
+}
+
+enum MapPlaceLocationType {
+  MAP_POINT
+  CANTEEN_WINDOW
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String?  @unique
+  image     String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  questions       Question[] @relation("QuestionAuthor")
+  questionDeletes Question[] @relation("QuestionDeleter")
+  answers         Answer[]   @relation("AnswerAuthor")
+  answerDeletes   Answer[]   @relation("AnswerDeleter")
+
+  organizedActivities Activity[]             @relation("ActivityOrganizer")
+  hiddenActivities    Activity[]             @relation("ActivityHiddenBy")
+  activityRecords     ActivityRegistration[]
+
+  partnerPosts              PartnerPost[]        @relation("PartnerPostOwner")
+  partnerApplications       PartnerApplication[] @relation("PartnerApplicationApplicant")
+  reviewedPartnerApplications PartnerApplication[] @relation("PartnerApplicationReviewer")
+
+  createdMapPlaces MapPlace[]  @relation("MapPlaceCreator")
+  mapReviews       MapReview[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Question {
+  id          String    @id @default(cuid())
+  title       String
+  content     String
+  authorId    String
+  deletedAt   DateTime?
+  deletedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  author    User   @relation("QuestionAuthor", fields: [authorId], references: [id])
+  deletedBy User?  @relation("QuestionDeleter", fields: [deletedById], references: [id])
+  answers   Answer[]
+
+  @@index([authorId])
+  @@index([deletedAt])
+}
+
+model Answer {
+  id          String    @id @default(cuid())
+  questionId  String
+  authorId    String
+  content     String
+  deletedAt   DateTime?
+  deletedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  question  Question @relation(fields: [questionId], references: [id])
+  author    User     @relation("AnswerAuthor", fields: [authorId], references: [id])
+  deletedBy User?    @relation("AnswerDeleter", fields: [deletedById], references: [id])
+
+  @@index([questionId])
+  @@index([authorId])
+  @@index([deletedAt])
+}
+
+model Activity {
+  id         String   @id @default(cuid())
+  title      String
+  content    String
+  location   String
+  startAt    DateTime
+  endAt      DateTime
+  capacity   Int?
+  organizerId String
+  isHidden   Boolean  @default(false)
+  hiddenAt   DateTime?
+  hiddenById String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  organizer     User                   @relation("ActivityOrganizer", fields: [organizerId], references: [id])
+  hiddenBy      User?                  @relation("ActivityHiddenBy", fields: [hiddenById], references: [id])
+  registrations ActivityRegistration[]
+
+  @@index([organizerId])
+  @@index([isHidden])
+}
+
+model ActivityRegistration {
+  id         String             @id @default(cuid())
+  activityId String
+  userId     String
+  status     RegistrationStatus @default(REGISTERED)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+
+  activity Activity @relation(fields: [activityId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+
+  @@unique([activityId, userId])
+  @@index([userId])
+}
+
+model PartnerType {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts PartnerPost[]
+}
+
+model PartnerPost {
+  id         String            @id @default(cuid())
+  typeId     String
+  title      String
+  content    String
+  ownerId    String
+  maxMembers Int?
+  status     PartnerPostStatus @default(OPEN)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  type         PartnerType          @relation(fields: [typeId], references: [id])
+  owner        User                 @relation("PartnerPostOwner", fields: [ownerId], references: [id])
+  applications PartnerApplication[]
+
+  @@index([typeId])
+  @@index([ownerId])
+  @@index([status])
+}
+
+model PartnerApplication {
+  id           String            @id @default(cuid())
+  postId        String
+  applicantId   String
+  message       String?
+  status        ApplicationStatus @default(PENDING)
+  reviewedAt    DateTime?
+  reviewedById  String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  post       PartnerPost @relation(fields: [postId], references: [id])
+  applicant  User        @relation("PartnerApplicationApplicant", fields: [applicantId], references: [id])
+  reviewedBy User?       @relation("PartnerApplicationReviewer", fields: [reviewedById], references: [id])
+
+  @@unique([postId, applicantId])
+  @@index([applicantId])
+  @@index([status])
+}
+
+model MapCategory {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  places MapPlace[]
+}
+
+model MapPlace {
+  id          String   @id @default(cuid())
+  categoryId  String
+  locationType MapPlaceLocationType @default(MAP_POINT)
+  title       String
+  description String?
+  address     String?
+  latitude    Decimal? @db.Decimal(9, 6)
+  longitude   Decimal? @db.Decimal(9, 6)
+  canteenName String?
+  canteenFloor String?
+  canteenWindow String?
+  creatorId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category MapCategory @relation(fields: [categoryId], references: [id])
+  creator  User        @relation("MapPlaceCreator", fields: [creatorId], references: [id])
+  reviews  MapReview[]
+
+  @@index([categoryId])
+  @@index([creatorId])
+  @@index([locationType])
+}
+
+model MapReview {
+  id        String     @id @default(cuid())
+  placeId   String
+  userId    String
+  type      ReviewType
+  rating    Int
+  content   String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  place MapPlace @relation(fields: [placeId], references: [id])
+  user  User     @relation(fields: [userId], references: [id])
+
+  @@unique([placeId, userId])
+  @@index([userId])
+}
+
