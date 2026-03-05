@@ -132,7 +132,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
         <section className="list">
           <p>登录后可查看你的发布、参与、申请与地图记录。</p>
           <div className="row">
-            <Link href="/api/auth/signin?callbackUrl=/me">前往 GitHub 登录</Link>
+            <Link href="/login?callbackUrl=/me">前往登录</Link>
           </div>
         </section>
       )}

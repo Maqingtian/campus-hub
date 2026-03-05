@@ -2,6 +2,7 @@
 import { Prisma } from "@prisma/client";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/lib/services/notifications";
 
 export type ListPartnerPostsInput = {
   page: number;
@@ -314,6 +315,7 @@ export async function createPartnerApplication(postId: string, applicantId: stri
     where: { id: postId },
     select: {
       id: true,
+      title: true,
       ownerId: true,
       status: true,
     },
@@ -332,7 +334,7 @@ export async function createPartnerApplication(postId: string, applicantId: stri
   }
 
   try {
-    return await prisma.partnerApplication.create({
+    const application = await prisma.partnerApplication.create({
       data: {
         postId,
         applicantId,
@@ -346,6 +348,22 @@ export async function createPartnerApplication(postId: string, applicantId: stri
         createdAt: true,
       },
     });
+
+    // 申请创建后通知需求发布者。
+    await createNotification({
+      userId: post.ownerId,
+      actorId: applicantId,
+      type: "PARTNER_APPLICATION_RECEIVED",
+      title: "你的搭子需求收到了新申请",
+      content: `《${post.title}》有同学申请加入`,
+      link: `/partners/${postId}`,
+      payload: {
+        postId,
+        applicationId: application.id,
+      },
+    });
+
+    return application;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       throw new AppError("你已申请过该搭子需求", "CONFLICT", 409);
@@ -403,11 +421,12 @@ export async function reviewPartnerApplication(
   reviewerRole: Role,
   status: ApplicationStatus,
 ) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const post = await tx.partnerPost.findUnique({
       where: { id: postId },
       select: {
         id: true,
+        title: true,
         ownerId: true,
         maxMembers: true,
         status: true,
@@ -430,6 +449,7 @@ export async function reviewPartnerApplication(
       select: {
         id: true,
         status: true,
+        applicantId: true,
       },
     });
 
@@ -486,6 +506,27 @@ export async function reviewPartnerApplication(
       }
     }
 
-    return updated;
+    return {
+      updated,
+      applicantId: application.applicantId,
+      postTitle: post.title,
+    };
   });
+
+  // 审核完成后通知申请人。
+  await createNotification({
+    userId: result.applicantId,
+    actorId: reviewerId,
+    type: "PARTNER_APPLICATION_REVIEWED",
+    title: status === "ACCEPTED" ? "你的搭子申请已通过" : "你的搭子申请被拒绝",
+    content: `《${result.postTitle}》申请结果：${status === "ACCEPTED" ? "通过" : "拒绝"}`,
+    link: `/partners/${postId}`,
+    payload: {
+      postId,
+      applicationId,
+      status,
+    },
+  });
+
+  return result.updated;
 }

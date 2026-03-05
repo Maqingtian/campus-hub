@@ -1,6 +1,7 @@
 ﻿import type { RegistrationStatus } from "@prisma/client";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/lib/services/notifications";
 
 export type ListActivitiesInput = {
   page: number;
@@ -186,11 +187,13 @@ export async function createActivity(
 
 // 报名活动，若已有取消记录则恢复为已报名。
 export async function registerActivity(activityId: string, userId: string) {
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const activity = await tx.activity.findUnique({
       where: { id: activityId },
       select: {
         id: true,
+        title: true,
+        organizerId: true,
         isHidden: true,
         capacity: true,
         endAt: true,
@@ -260,8 +263,28 @@ export async function registerActivity(activityId: string, userId: string) {
       },
     });
 
-    return registration;
+    return {
+      registration,
+      activity,
+    };
   });
+
+  // 报名成功后向活动发布者发送通知。
+  if (result.activity.organizerId !== userId) {
+    await createNotification({
+      userId: result.activity.organizerId,
+      actorId: userId,
+      type: "ACTIVITY_REGISTERED",
+      title: "你的活动有新报名",
+      content: `《${result.activity.title}》收到新的报名`,
+      link: `/activities`,
+      payload: {
+        activityId,
+      },
+    });
+  }
+
+  return result.registration;
 }
 
 // 取消报名活动。
@@ -276,6 +299,13 @@ export async function cancelActivityRegistration(activityId: string, userId: str
     select: {
       id: true,
       status: true,
+      activity: {
+        select: {
+          id: true,
+          title: true,
+          organizerId: true,
+        },
+      },
     },
   });
 
@@ -283,7 +313,7 @@ export async function cancelActivityRegistration(activityId: string, userId: str
     throw new AppError("当前没有可取消的报名记录", "NOT_FOUND", 404);
   }
 
-  return prisma.activityRegistration.update({
+  const registration = await prisma.activityRegistration.update({
     where: {
       activityId_userId: {
         activityId,
@@ -301,6 +331,23 @@ export async function cancelActivityRegistration(activityId: string, userId: str
       updatedAt: true,
     },
   });
+
+  // 取消报名后向活动发布者发送通知。
+  if (existing.activity.organizerId !== userId) {
+    await createNotification({
+      userId: existing.activity.organizerId,
+      actorId: userId,
+      type: "ACTIVITY_REGISTRATION_CANCELED",
+      title: "你的活动有报名取消",
+      content: `《${existing.activity.title}》有用户取消报名`,
+      link: `/activities`,
+      payload: {
+        activityId,
+      },
+    });
+  }
+
+  return registration;
 }
 
 // 管理员设置活动可见性。

@@ -1,6 +1,7 @@
 ﻿import type { Role } from "@prisma/client";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/lib/services/notifications";
 
 // 创建回答，要求问题未被软删除。
 export async function createAnswer(questionId: string, authorId: string, content: string) {
@@ -9,14 +10,18 @@ export async function createAnswer(questionId: string, authorId: string, content
       id: questionId,
       deletedAt: null,
     },
-    select: { id: true },
+    select: {
+      id: true,
+      title: true,
+      authorId: true,
+    },
   });
 
   if (!question) {
     throw new AppError("问题不存在或已删除", "NOT_FOUND", 404);
   }
 
-  return prisma.answer.create({
+  const answer = await prisma.answer.create({
     data: {
       questionId,
       authorId,
@@ -31,6 +36,24 @@ export async function createAnswer(questionId: string, authorId: string, content
       updatedAt: true,
     },
   });
+
+  // 非本人回复时，向提问者发送站内通知。
+  if (question.authorId !== authorId) {
+    await createNotification({
+      userId: question.authorId,
+      actorId: authorId,
+      type: "QUESTION_ANSWERED",
+      title: "你的问题收到了新回答",
+      content: `《${question.title}》有新回复`,
+      link: `/questions/${questionId}`,
+      payload: {
+        questionId,
+        answerId: answer.id,
+      },
+    });
+  }
+
+  return answer;
 }
 
 // 更新回答，仅作者或管理员可执行。

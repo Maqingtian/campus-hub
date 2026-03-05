@@ -1,14 +1,8 @@
 ﻿"use client";
 
-import { useMemo } from "react";
+import { FeedbackBanner } from "@/components/common/feedback-banner";
 
-// 统一展示错误信息区域。
+// 兼容历史调用，仅展示错误反馈。
 export function ErrorBanner({ message }: { message: string | null }) {
-  const visible = useMemo(() => Boolean(message), [message]);
-
-  if (!visible) {
-    return null;
-  }
-
-  return <p className="error-text">{message}</p>;
+  return <FeedbackBanner type="error" message={message} />;
 }

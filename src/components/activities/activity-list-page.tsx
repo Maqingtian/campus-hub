@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ErrorBanner } from "@/components/common/error-banner";
+import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 
 type ActivityItem = {
@@ -58,26 +59,36 @@ export function ActivityListPage() {
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | ActivityTimeStatus>("ALL");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [processingId, setProcessingId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { feedback, showSuccess, showError, clearFeedback } = useFeedback();
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const result = await requestApi<ActivityListResponse>("/api/activities?page=1&pageSize=20");
-      setData(result);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (showRefreshNotice = false) => {
+      setLoading(true);
+      try {
+        const result = await requestApi<ActivityListResponse>(
+          `/api/activities?page=${page}&pageSize=${pageSize}`,
+        );
+        setData(result);
+        if (showRefreshNotice) {
+          showSuccess("活动列表已刷新");
+        }
+      } catch (err) {
+        showError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [page, pageSize, showError, showSuccess],
+  );
 
   useEffect(() => {
     load().catch(() => undefined);
   }, [load]);
 
-  // 前端筛选只作用在当前页数据，不影响后端分页与权限规则。
+  // 前端筛选仅作用于当前页数据，不影响后端分页与权限规则。
   const filteredItems = useMemo(() => {
     const source = data?.items ?? [];
     const key = keyword.trim().toLowerCase();
@@ -97,12 +108,13 @@ export function ActivityListPage() {
 
   const onRegister = async (id: string) => {
     setProcessingId(id);
-    setError(null);
+    clearFeedback();
     try {
       await requestApi(`/api/activities/${id}/registrations`, { method: "POST" });
+      showSuccess("报名成功");
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     } finally {
       setProcessingId(null);
     }
@@ -110,12 +122,13 @@ export function ActivityListPage() {
 
   const onCancel = async (id: string) => {
     setProcessingId(id);
-    setError(null);
+    clearFeedback();
     try {
       await requestApi(`/api/activities/${id}/registrations/me`, { method: "DELETE" });
+      showSuccess("已取消报名");
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     } finally {
       setProcessingId(null);
     }
@@ -126,20 +139,29 @@ export function ActivityListPage() {
       <div className="row" style={{ justifyContent: "space-between" }}>
         <h1 className="page-title">活动列表</h1>
         <div className="row">
-          <button className="secondary" type="button" onClick={load} disabled={loading}>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => load(true)}
+            disabled={loading}
+          >
             {loading ? "刷新中..." : "刷新"}
           </button>
           <Link href="/activities/new">发布活动</Link>
         </div>
       </div>
-      <ErrorBanner message={error} />
+
+      <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
       <section className="list">
         <h2>筛选与总览</h2>
         <input
           placeholder="按标题、内容或地点筛选"
           value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
+          onChange={(event) => {
+            clearFeedback();
+            setKeyword(event.target.value);
+          }}
         />
         <div className="row">
           <button
@@ -179,6 +201,21 @@ export function ActivityListPage() {
             GitHub 登录。
           </p>
         )}
+        <div className="row">
+          <label htmlFor="activityPageSize">每页条数</label>
+          <select
+            id="activityPageSize"
+            value={String(pageSize)}
+            onChange={(event) => {
+              setPage(1);
+              setPageSize(Number(event.target.value));
+            }}
+          >
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
       </section>
 
       <div className="list">
@@ -228,6 +265,28 @@ export function ActivityListPage() {
           <p>没有匹配当前筛选条件的活动。</p>
         )}
       </div>
+
+      <section className="row" style={{ justifyContent: "space-between" }}>
+        <button
+          className="secondary"
+          type="button"
+          disabled={loading || page <= 1}
+          onClick={() => setPage((value) => Math.max(1, value - 1))}
+        >
+          上一页
+        </button>
+        <p className="meta">
+          第 {data?.page ?? page} 页 / 共 {data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1} 页
+        </p>
+        <button
+          className="secondary"
+          type="button"
+          disabled={loading || !data || data.page * data.pageSize >= data.total}
+          onClick={() => setPage((value) => value + 1)}
+        >
+          下一页
+        </button>
+      </section>
     </main>
   );
 }

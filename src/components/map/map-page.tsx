@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { ErrorBanner } from "@/components/common/error-banner";
+import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 import { MapCanvas } from "@/components/map/map-canvas";
 
@@ -65,9 +66,7 @@ export function MapMainPage() {
   const [placesLoading, setPlacesLoading] = useState(false);
   const [selectedPlaceId, setSelectedPlaceId] = useState("");
   const [reviews, setReviews] = useState<MapReview[]>([]);
-  const [error, setError] = useState<string | null>(null);
   const [geocoding, setGeocoding] = useState(false);
-  const [geocodeInfo, setGeocodeInfo] = useState<string | null>(null);
   const [pickerEnabled, setPickerEnabled] = useState(false);
 
   const [newPlace, setNewPlace] = useState({
@@ -84,10 +83,12 @@ export function MapMainPage() {
   });
 
   const [reviewForm, setReviewForm] = useState({
-    type: "RECOMMEND",
+    type: "RECOMMEND" as "RECOMMEND" | "WARN",
     rating: 5,
     content: "",
   });
+
+  const { feedback, showInfo, showSuccess, showError, clearFeedback } = useFeedback();
 
   const mapPoints = useMemo(
     () =>
@@ -102,6 +103,7 @@ export function MapMainPage() {
         })),
     [places],
   );
+
   const textOnlyPlaces = useMemo(
     () => places.filter((place) => place.latitude === null || place.longitude === null),
     [places],
@@ -127,6 +129,7 @@ export function MapMainPage() {
     if (category) {
       query.set("category", category);
     }
+
     setPlacesLoading(true);
     try {
       const result = await requestApi<MapPlaceListResponse>(`/api/map/places?${query.toString()}`);
@@ -154,32 +157,37 @@ export function MapMainPage() {
         }
       })
       .catch((err: Error) => {
-        setError(err.message);
+        showError(err.message);
       });
-  }, []);
+  }, [showError]);
 
   useEffect(() => {
-    loadPlaces(categoryFilter).catch((err: Error) => setError(err.message));
-  }, [categoryFilter]);
+    loadPlaces(categoryFilter).catch((err: Error) => showError(err.message));
+  }, [categoryFilter, showError]);
 
   useEffect(() => {
     if (selectedPlaceId) {
-      loadReviews(selectedPlaceId).catch((err: Error) => setError(err.message));
+      loadReviews(selectedPlaceId).catch((err: Error) => showError(err.message));
     }
-  }, [selectedPlaceId]);
+  }, [selectedPlaceId, showError]);
 
   // 统一触发地点刷新，避免多个入口重复拼接请求参数。
-  const reloadPlaces = async () => {
+  const reloadPlaces = async (showRefreshNotice = false) => {
     try {
-      setError(null);
+      clearFeedback();
       await loadPlaces(categoryFilter);
+      if (showRefreshNotice) {
+        showSuccess("地点列表已刷新");
+      }
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     }
   };
 
   const onSubmitPlace = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    clearFeedback();
+
     try {
       await requestApi("/api/map/places", {
         method: "POST",
@@ -217,23 +225,23 @@ export function MapMainPage() {
         canteenFloor: "",
         canteenWindow: "",
       }));
-      setGeocodeInfo(null);
       setPickerEnabled(false);
+      showSuccess("地点已添加");
       await reloadPlaces();
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     }
   };
 
   const onAutoFillCoordinates = async () => {
     const address = newPlace.address.trim();
     if (!address) {
-      setError("请先填写地址，再自动获取坐标");
+      showError("请先填写地址，再自动获取坐标");
       return;
     }
 
     setGeocoding(true);
-    setError(null);
+    clearFeedback();
 
     try {
       const result = await requestApi<GeocodeResponse>(
@@ -245,9 +253,9 @@ export function MapMainPage() {
         latitude: String(result.latitude),
         longitude: String(result.longitude),
       }));
-      setGeocodeInfo(`坐标来源：${result.provider}，解析结果：${result.displayName}`);
+      showInfo(`坐标来源：${result.provider}，解析结果：${result.displayName}`);
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     } finally {
       setGeocoding(false);
     }
@@ -259,28 +267,29 @@ export function MapMainPage() {
       latitude: String(coordinate.latitude),
       longitude: String(coordinate.longitude),
     }));
-    setGeocodeInfo(`已在地图选点：${coordinate.latitude}, ${coordinate.longitude}`);
-    setError(null);
+    showInfo(`已在地图选点：${coordinate.latitude}, ${coordinate.longitude}`);
   };
 
   const onSubmitReview = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!selectedPlaceId) {
-      setError("请先选择地点");
+      showError("请先选择地点");
       return;
     }
 
+    clearFeedback();
     try {
       await requestApi(`/api/map/places/${selectedPlaceId}/reviews`, {
         method: "POST",
         body: JSON.stringify(reviewForm),
       });
       setReviewForm({ type: "RECOMMEND", rating: 5, content: "" });
+      showSuccess("评价已提交");
       await loadReviews(selectedPlaceId);
       await reloadPlaces();
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     }
   };
 
@@ -300,12 +309,18 @@ export function MapMainPage() {
   return (
     <main className="page-panel">
       <h1 className="page-title">校园地图</h1>
-      <ErrorBanner message={error} />
+      <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
       <section className="list">
         <h2>筛选与总览</h2>
         <div className="row">
-          <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}>
+          <select
+            value={categoryFilter}
+            onChange={(event) => {
+              clearFeedback();
+              setCategoryFilter(event.target.value);
+            }}
+          >
             <option value="">全部分类</option>
             {categories.map((item) => (
               <option key={item.code} value={item.code}>
@@ -313,7 +328,12 @@ export function MapMainPage() {
               </option>
             ))}
           </select>
-          <button className="secondary" type="button" onClick={reloadPlaces} disabled={placesLoading}>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => reloadPlaces(true)}
+            disabled={placesLoading}
+          >
             {placesLoading ? "刷新中..." : "刷新地点"}
           </button>
         </div>
@@ -358,8 +378,8 @@ export function MapMainPage() {
               </div>
               <p>{place.description ?? "无描述"}</p>
               <p className="meta">
-                分类：{place.category.name} | 地址：{place.address ?? "未填写"} |{" "}
-                {formatPlaceLocation(place)} | 评分：{place.avgRating ?? "暂无"}（{place.reviewCount} 条）
+                分类：{place.category.name} | 地址：{place.address ?? "未填写"} | {formatPlaceLocation(place)} |
+                评分：{place.avgRating ?? "暂无"}（{place.reviewCount} 条）
               </p>
             </article>
           ))}
@@ -408,7 +428,7 @@ export function MapMainPage() {
               const nextType = event.target.value as "MAP_POINT" | "CANTEEN_WINDOW";
               setNewPlace((prev) => ({ ...prev, locationType: nextType }));
               setPickerEnabled(false);
-              setGeocodeInfo(null);
+              clearFeedback();
             }}
           >
             <option value="MAP_POINT">地图点位</option>
@@ -455,7 +475,6 @@ export function MapMainPage() {
                   {geocoding ? "解析中..." : "根据地址自动获取坐标"}
                 </button>
               </div>
-              {geocodeInfo && <p className="meta">{geocodeInfo}</p>}
 
               <label htmlFor="latitude">纬度</label>
               <input
@@ -515,8 +534,7 @@ export function MapMainPage() {
           <>
             {selectedPlace && (
               <p className="meta">
-                当前地点：{selectedPlace.title}（{selectedPlace.category.name}，{formatPlaceLocation(selectedPlace)}
-                ）
+                当前地点：{selectedPlace.title}（{selectedPlace.category.name}，{formatPlaceLocation(selectedPlace)}）
               </p>
             )}
             <form className="list" onSubmit={onSubmitReview}>
@@ -548,9 +566,7 @@ export function MapMainPage() {
               <textarea
                 id="reviewContent"
                 value={reviewForm.content}
-                onChange={(event) =>
-                  setReviewForm((prev) => ({ ...prev, content: event.target.value }))
-                }
+                onChange={(event) => setReviewForm((prev) => ({ ...prev, content: event.target.value }))}
               />
 
               <div className="row">

@@ -1,6 +1,7 @@
 ﻿import { Prisma } from "@prisma/client";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
+import { createNotification } from "@/lib/services/notifications";
 
 export type ListMapPlacesInput = {
   page: number;
@@ -321,14 +322,28 @@ export async function upsertMapReview(
 ) {
   const place = await prisma.mapPlace.findUnique({
     where: { id: placeId },
-    select: { id: true },
+    select: {
+      id: true,
+      title: true,
+      creatorId: true,
+    },
   });
 
   if (!place) {
     throw new AppError("地点不存在", "NOT_FOUND", 404);
   }
 
-  return prisma.mapReview.upsert({
+  const existingReview = await prisma.mapReview.findUnique({
+    where: {
+      placeId_userId: {
+        placeId,
+        userId,
+      },
+    },
+    select: { id: true },
+  });
+
+  const review = await prisma.mapReview.upsert({
     where: {
       placeId_userId: {
         placeId,
@@ -357,6 +372,25 @@ export async function upsertMapReview(
       updatedAt: true,
     },
   });
+
+  // 非本人点评时，向地点创建者发送评论通知。
+  if (place.creatorId !== userId) {
+    await createNotification({
+      userId: place.creatorId,
+      actorId: userId,
+      type: "MAP_REVIEW_RECEIVED",
+      title: existingReview ? "你的地点有新评价更新" : "你的地点收到新评价",
+      content: `《${place.title}》收到${payload.type === "RECOMMEND" ? "推荐" : "避雷"}评价`,
+      link: "/map",
+      payload: {
+        placeId,
+        reviewId: review.id,
+        reviewType: payload.type,
+      },
+    });
+  }
+
+  return review;
 }
 
 export type GeocodeProvider = "mock" | "nominatim";
@@ -529,3 +563,5 @@ export async function geocodeAddress(address: string, provider?: GeocodeProvider
     return geocodeByMock(address);
   }
 }
+
+

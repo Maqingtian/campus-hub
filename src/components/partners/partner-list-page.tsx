@@ -1,8 +1,9 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ErrorBanner } from "@/components/common/error-banner";
+import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { useFeedback } from "@/components/common/use-feedback";
 import { requestApi } from "@/components/common/api";
 
 type PartnerType = {
@@ -57,39 +58,50 @@ export function PartnerListPage() {
   const [typeFilter, setTypeFilter] = useState("");
   const [mine, setMine] = useState(false);
   const [keyword, setKeyword] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<PartnerListResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { feedback, showSuccess, showError, clearFeedback } = useFeedback();
 
-  const load = useCallback(async (currentType: string, currentMine: boolean) => {
-    setLoading(true);
-    try {
-      const query = new URLSearchParams({ page: "1", pageSize: "20" });
-      if (currentType) {
-        query.set("type", currentType);
-      }
-      if (currentMine) {
-        query.set("mine", "true");
-      }
+  const load = useCallback(
+    async (showRefreshNotice = false) => {
+      setLoading(true);
+      try {
+        const query = new URLSearchParams({
+          page: String(page),
+          pageSize: String(pageSize),
+        });
+        if (typeFilter) {
+          query.set("type", typeFilter);
+        }
+        if (mine) {
+          query.set("mine", "true");
+        }
 
-      const result = await requestApi<PartnerListResponse>(`/api/partners?${query.toString()}`);
-      setData(result);
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+        const result = await requestApi<PartnerListResponse>(`/api/partners?${query.toString()}`);
+        setData(result);
+        if (showRefreshNotice) {
+          showSuccess("搭子列表已刷新");
+        }
+      } catch (err) {
+        showError((err as Error).message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [mine, page, pageSize, showError, showSuccess, typeFilter],
+  );
 
   useEffect(() => {
     requestApi<PartnerType[]>("/api/partners/types")
       .then(setTypes)
-      .catch((err: Error) => setError(err.message));
-  }, []);
+      .catch((err: Error) => showError(err.message));
+  }, [showError]);
 
   useEffect(() => {
-    load(typeFilter, mine).catch(() => undefined);
-  }, [load, mine, typeFilter]);
+    load().catch(() => undefined);
+  }, [load]);
 
   // 前端关键词筛选，用于快速定位当前页内的需求。
   const filteredItems = useMemo(() => {
@@ -118,7 +130,7 @@ export function PartnerListPage() {
           <button
             className="secondary"
             type="button"
-            onClick={() => load(typeFilter, mine)}
+            onClick={() => load(true)}
             disabled={loading}
           >
             {loading ? "刷新中..." : "刷新"}
@@ -127,12 +139,19 @@ export function PartnerListPage() {
         </div>
       </div>
 
-      <ErrorBanner message={error} />
+      <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
       <section className="list">
         <h2>筛选与总览</h2>
         <div className="row">
-          <select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
+          <select
+            value={typeFilter}
+            onChange={(event) => {
+              clearFeedback();
+              setPage(1);
+              setTypeFilter(event.target.value);
+            }}
+          >
             <option value="">全部类型</option>
             {types.map((item) => (
               <option key={item.code} value={item.code}>
@@ -140,14 +159,25 @@ export function PartnerListPage() {
               </option>
             ))}
           </select>
-          <button className="secondary" type="button" onClick={() => setMine((value) => !value)}>
+          <button
+            className="secondary"
+            type="button"
+            onClick={() => {
+              clearFeedback();
+              setPage(1);
+              setMine((value) => !value);
+            }}
+          >
             {mine ? "查看全部" : "只看我发布"}
           </button>
         </div>
         <input
           placeholder="按标题、内容或发布者筛选"
           value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
+          onChange={(event) => {
+            clearFeedback();
+            setKeyword(event.target.value);
+          }}
         />
         {loading && !data ? (
           <p className="meta">正在加载搭子需求数据...</p>
@@ -157,6 +187,21 @@ export function PartnerListPage() {
             GitHub 登录。
           </p>
         )}
+        <div className="row">
+          <label htmlFor="partnerPageSize">每页条数</label>
+          <select
+            id="partnerPageSize"
+            value={String(pageSize)}
+            onChange={(event) => {
+              setPage(1);
+              setPageSize(Number(event.target.value));
+            }}
+          >
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
       </section>
 
       <div className="list">
@@ -182,6 +227,28 @@ export function PartnerListPage() {
           <p>没有匹配当前筛选条件的搭子需求。</p>
         )}
       </div>
+
+      <section className="row" style={{ justifyContent: "space-between" }}>
+        <button
+          className="secondary"
+          type="button"
+          disabled={loading || page <= 1}
+          onClick={() => setPage((value) => Math.max(1, value - 1))}
+        >
+          上一页
+        </button>
+        <p className="meta">
+          第 {data?.page ?? page} 页 / 共 {data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1} 页
+        </p>
+        <button
+          className="secondary"
+          type="button"
+          disabled={loading || !data || data.page * data.pageSize >= data.total}
+          onClick={() => setPage((value) => value + 1)}
+        >
+          下一页
+        </button>
+      </section>
     </main>
   );
 }

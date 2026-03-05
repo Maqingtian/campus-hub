@@ -1,6 +1,7 @@
-﻿import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth";
 import { fromError, ok } from "@/lib/response";
 import { requireAdmin, requireSessionUser } from "@/lib/rbac";
+import { createAdminAuditLog } from "@/lib/services/admin";
 import { softDeleteAnswer } from "@/lib/services/answers";
 
 // 管理员软删除回答。
@@ -15,6 +16,14 @@ export async function POST(
     const { id } = await context.params;
 
     const data = await softDeleteAnswer(id, user.id, user.role);
+    await createAdminAuditLog(user.id, {
+      action: "SOFT_DELETE_ANSWER",
+      targetType: "ANSWER",
+      targetId: id,
+      detail: {
+        route: "/api/admin/answers/[id]/delete",
+      },
+    });
     return ok(data);
   } catch (error) {
     return fromError(error);

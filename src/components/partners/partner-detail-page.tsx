@@ -1,10 +1,23 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { ErrorBanner } from "@/components/common/error-banner";
+import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
+
+type SessionPayload = {
+  user?: {
+    id?: string;
+    role?: string;
+  };
+} | null;
+
+type PartnerType = {
+  code: string;
+  name: string;
+};
 
 type PartnerDetail = {
   id: string;
@@ -15,6 +28,7 @@ type PartnerDetail = {
   acceptedCount: number;
   ownerId: string;
   type: {
+    code: string;
     name: string;
   };
   owner: {
@@ -53,12 +67,50 @@ export function PartnerDetailPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const [data, setData] = useState<PartnerDetail | null>(null);
+  const [types, setTypes] = useState<PartnerType[]>([]);
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [viewerRole, setViewerRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  const [error, setError] = useState<string | null>(null);
 
+  const [editingPost, setEditingPost] = useState(false);
+  const [editingTypeCode, setEditingTypeCode] = useState("");
+  const [editingTitle, setEditingTitle] = useState("");
+  const [editingContent, setEditingContent] = useState("");
+  const [editingMaxMembers, setEditingMaxMembers] = useState("");
+  const [editingStatus, setEditingStatus] = useState<"OPEN" | "CLOSED">("OPEN");
+  const [savingPost, setSavingPost] = useState(false);
+
+  const { feedback, showSuccess, showError, clearFeedback } = useFeedback();
+
+  // 读取当前登录会话，用于控制前端编辑权限。
+  const loadSession = useCallback(async () => {
+    try {
+      const response = await fetch("/api/auth/session", {
+        method: "GET",
+        cache: "no-store",
+      });
+      const session = (await response.json()) as SessionPayload;
+      setViewerId(session?.user?.id ?? null);
+      setViewerRole(session?.user?.role ?? null);
+    } catch {
+      setViewerId(null);
+      setViewerRole(null);
+    }
+  }, []);
+
+  const loadTypes = useCallback(async () => {
+    try {
+      const list = await requestApi<PartnerType[]>("/api/partners/types");
+      setTypes(list);
+    } catch {
+      setTypes([]);
+    }
+  }, []);
+
+  // 读取详情并回填编辑表单默认值。
   const load = useCallback(async () => {
     if (!id) {
       return;
@@ -68,16 +120,30 @@ export function PartnerDetailPage() {
     try {
       const detail = await requestApi<PartnerDetail>(`/api/partners/${id}`);
       setData(detail);
+      setEditingTypeCode(detail.type.code);
+      setEditingTitle(detail.title);
+      setEditingContent(detail.content);
+      setEditingMaxMembers(detail.maxMembers ? String(detail.maxMembers) : "");
+      setEditingStatus(detail.status);
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, showError]);
 
   useEffect(() => {
     load().catch(() => undefined);
-  }, [load]);
+    loadSession().catch(() => undefined);
+    loadTypes().catch(() => undefined);
+  }, [load, loadSession, loadTypes]);
+
+  const canEditPost = useMemo(() => {
+    if (!data || !viewerId) {
+      return false;
+    }
+    return data.ownerId === viewerId || viewerRole === "ADMIN";
+  }, [data, viewerId, viewerRole]);
 
   const capacityReached = useMemo(() => {
     if (!data || data.maxMembers === null) {
@@ -90,8 +156,11 @@ export function PartnerDetailPage() {
     if (!data) {
       return false;
     }
+    if (viewerId && viewerId === data.ownerId) {
+      return false;
+    }
     return data.status === "OPEN" && !capacityReached && data.myApplication === null;
-  }, [capacityReached, data]);
+  }, [capacityReached, data, viewerId]);
 
   const onApply = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -100,16 +169,17 @@ export function PartnerDetailPage() {
     }
 
     setSubmitting(true);
-    setError(null);
+    clearFeedback();
     try {
       await requestApi(`/api/partners/${id}/applications`, {
         method: "POST",
         body: JSON.stringify({ message: message.trim() || undefined }),
       });
       setMessage("");
+      showSuccess("申请已提交");
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     } finally {
       setSubmitting(false);
     }
@@ -121,17 +191,46 @@ export function PartnerDetailPage() {
     }
 
     setReviewingId(applicationId);
-    setError(null);
+    clearFeedback();
     try {
       await requestApi(`/api/partners/${id}/applications/${applicationId}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
+      showSuccess(status === "ACCEPTED" ? "已接受申请" : "已拒绝申请");
       await load();
     } catch (err) {
-      setError((err as Error).message);
+      showError((err as Error).message);
     } finally {
       setReviewingId(null);
+    }
+  };
+
+  const onSavePost = async () => {
+    if (!id) {
+      return;
+    }
+
+    setSavingPost(true);
+    clearFeedback();
+    try {
+      await requestApi(`/api/partners/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          typeCode: editingTypeCode,
+          title: editingTitle.trim(),
+          content: editingContent.trim(),
+          maxMembers: editingMaxMembers.trim().length > 0 ? Number(editingMaxMembers) : null,
+          status: editingStatus,
+        }),
+      });
+      setEditingPost(false);
+      showSuccess("需求已更新");
+      await load();
+    } catch (err) {
+      showError((err as Error).message);
+    } finally {
+      setSavingPost(false);
     }
   };
 
@@ -143,14 +242,106 @@ export function PartnerDetailPage() {
           {loading ? "刷新中..." : "刷新"}
         </button>
       </div>
-      <ErrorBanner message={error} />
+
+      <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
       {!loading && !data && <p>未找到该搭子需求，可能已被删除。</p>}
 
       {data && (
         <>
-          <h1 className="page-title">{data.title}</h1>
-          <p>{data.content}</p>
+          {editingPost ? (
+            <section className="list">
+              <h2>编辑需求</h2>
+
+              <label htmlFor="editTypeCode">类型</label>
+              <select
+                id="editTypeCode"
+                value={editingTypeCode}
+                onChange={(event) => setEditingTypeCode(event.target.value)}
+              >
+                {types.map((item) => (
+                  <option key={item.code} value={item.code}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+
+              <label htmlFor="editTitle">标题</label>
+              <input
+                id="editTitle"
+                value={editingTitle}
+                onChange={(event) => setEditingTitle(event.target.value)}
+              />
+
+              <label htmlFor="editContent">内容</label>
+              <textarea
+                id="editContent"
+                value={editingContent}
+                onChange={(event) => setEditingContent(event.target.value)}
+              />
+
+              <label htmlFor="editMaxMembers">人数上限（可选）</label>
+              <input
+                id="editMaxMembers"
+                type="number"
+                min={1}
+                value={editingMaxMembers}
+                onChange={(event) => setEditingMaxMembers(event.target.value)}
+              />
+
+              <label htmlFor="editStatus">状态</label>
+              <select
+                id="editStatus"
+                value={editingStatus}
+                onChange={(event) => setEditingStatus(event.target.value as "OPEN" | "CLOSED")}
+              >
+                <option value="OPEN">招募中</option>
+                <option value="CLOSED">已关闭</option>
+              </select>
+
+              <div className="row">
+                <button
+                  type="button"
+                  onClick={onSavePost}
+                  disabled={
+                    savingPost ||
+                    editingTypeCode.length === 0 ||
+                    editingTitle.trim().length === 0 ||
+                    editingContent.trim().length === 0
+                  }
+                >
+                  {savingPost ? "保存中..." : "保存需求"}
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setEditingPost(false);
+                    setEditingTypeCode(data.type.code);
+                    setEditingTitle(data.title);
+                    setEditingContent(data.content);
+                    setEditingMaxMembers(data.maxMembers ? String(data.maxMembers) : "");
+                    setEditingStatus(data.status);
+                  }}
+                >
+                  取消
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <h1 className="page-title">{data.title}</h1>
+                {canEditPost && (
+                  <button className="secondary" type="button" onClick={() => setEditingPost(true)}>
+                    编辑需求
+                  </button>
+                )}
+              </div>
+              <p>{data.content}</p>
+            </>
+          )}
+
           <p className="meta">
             类型：{data.type.name} | 发布者：{data.owner.name ?? data.owner.email ?? "匿名"} | 状态：
             {data.status === "OPEN" ? "招募中" : "已关闭"} | 已接受：{data.acceptedCount}
@@ -162,7 +353,7 @@ export function PartnerDetailPage() {
           ) : canApply ? (
             <form className="list" onSubmit={onApply}>
               <h2>申请加入</h2>
-              <p className="meta">提交申请需要完成 GitHub 登录。</p>
+              <p className="meta">提交申请需要先完成 GitHub 登录。</p>
               <label htmlFor="message">申请备注</label>
               <textarea
                 id="message"
@@ -178,8 +369,8 @@ export function PartnerDetailPage() {
             </form>
           ) : (
             <p className="meta">
-              当前需求暂不可申请：
-              {data.status !== "OPEN" ? "该需求已关闭。" : "已达到人数上限。"}
+              当前需求暂不可申请，
+              {data.status !== "OPEN" ? "该需求已关闭。" : "该需求已达到人数上限。"}
             </p>
           )}
 

@@ -65,6 +65,9 @@ model User {
 
   createdMapPlaces MapPlace[]  @relation("MapPlaceCreator")
   mapReviews       MapReview[]
+  adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
+  notifications    Notification[] @relation("NotificationRecipient")
+  actedNotifications Notification[] @relation("NotificationActor")
 }
 
 model Account {
@@ -282,5 +285,42 @@ model MapReview {
 
   @@unique([placeId, userId])
   @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  actorId   String?
+  type      String
+  title     String
+  content   String?
+  link      String?
+  payload   Json?
+  isRead    Boolean  @default(false)
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  recipient User  @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor     User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+  @@index([type, createdAt])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  action     String
+  targetType String
+  targetId   String
+  detail     Json?
+  actorId    String
+  createdAt  DateTime @default(now())
+
+  actor User @relation("AdminAuditActor", fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@index([targetType, targetId])
+  @@index([action])
 }
 
