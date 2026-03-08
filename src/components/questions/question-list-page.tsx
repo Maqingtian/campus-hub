@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 
@@ -106,7 +107,11 @@ export function QuestionListPage() {
           }}
         />
         {loading && !data ? (
-          <p className="meta">正在加载问题数据...</p>
+          <StatePanel
+            variant="loading"
+            title="正在加载问题数据"
+            description="列表加载完成后会展示最新的问题与回答数量。"
+          />
         ) : (
           <p className="meta">
             共 {data?.total ?? 0} 个问题，当前显示 {filteredItems.length} 个。发布问题需要先完成 GitHub
@@ -147,10 +152,20 @@ export function QuestionListPage() {
           </article>
         ))}
         {!loading && data && data.items.length === 0 && (
-          <p>暂无问题。可以先点击“发布问题”创建第一条内容。</p>
+          <StatePanel
+            variant="empty"
+            title="当前还没有问题"
+            description="可以先发布一个问题，验证提问与回答完整流程。"
+            actionLabel="去发布问题"
+            actionHref="/questions/new"
+          />
         )}
         {!loading && data && data.items.length > 0 && filteredItems.length === 0 && (
-          <p>没有匹配当前筛选条件的问题。</p>
+          <StatePanel
+            variant="empty"
+            title="没有匹配当前筛选条件的问题"
+            description="可尝试清空关键词，或切换分页后再查看。"
+          />
         )}
       </div>
 

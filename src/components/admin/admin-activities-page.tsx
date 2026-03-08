@@ -2,6 +2,7 @@
 
 import { formatDate } from "@/components/common/api";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { getDisplayUserName } from "@/components/admin/admin-types";
 import { useAdminOverview } from "@/components/admin/use-admin-overview";
 
@@ -27,6 +28,14 @@ export function AdminActivitiesPage() {
 
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
+      {loading && visibleActivities.length === 0 && hiddenActivities.length === 0 && (
+        <StatePanel
+          variant="loading"
+          title="正在加载活动治理数据"
+          description="加载完成后可执行隐藏与恢复操作。"
+        />
+      )}
+
       <section className="list">
         <h2>可见活动</h2>
         <p className="meta">当前可见活动 {visibleActivities.length} 条。</p>
@@ -47,7 +56,13 @@ export function AdminActivitiesPage() {
             </button>
           </article>
         ))}
-        {visibleActivities.length === 0 && <p>暂无可见活动。</p>}
+        {visibleActivities.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="暂无可见活动"
+            description="当前没有前台可见活动。"
+          />
+        )}
       </section>
 
       <section className="list">
@@ -70,7 +85,13 @@ export function AdminActivitiesPage() {
             </button>
           </article>
         ))}
-        {hiddenActivities.length === 0 && <p>暂无隐藏活动。</p>}
+        {hiddenActivities.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="暂无隐藏活动"
+            description="隐藏操作后的活动会在这里集中管理。"
+          />
+        )}
       </section>
     </main>
   );

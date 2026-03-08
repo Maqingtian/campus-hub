@@ -3,6 +3,7 @@
 ## 1. 项目定位（1 分钟）
 - 校园综合互动平台，覆盖问答、活动、搭子、校园地图四个核心场景。
 - 统一使用 `Next.js + Prisma + PostgreSQL + NextAuth`，并采用 Service Layer 架构。
+- 演示前可执行 `npm run prisma:reset:demo` 一键重置演示数据，保证每次演示内容一致。
 
 ## 2. 架构说明（2 分钟）
 - 页面层只负责展示与交互。

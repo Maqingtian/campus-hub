@@ -2,6 +2,7 @@
 
 import { formatDate } from "@/components/common/api";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { getDisplayUserName } from "@/components/admin/admin-types";
 import { useAdminOverview } from "@/components/admin/use-admin-overview";
 
@@ -19,6 +20,14 @@ export function AdminLogsPage() {
 
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
+      {loading && (data?.logs.length ?? 0) === 0 && (
+        <StatePanel
+          variant="loading"
+          title="正在加载管理员审计日志"
+          description="加载完成后可追踪问题删除、回答删除和活动隐藏操作。"
+        />
+      )}
+
       <section className="list">
         <h2>审计记录</h2>
         {(data?.logs ?? []).map((item) => (
@@ -35,7 +44,13 @@ export function AdminLogsPage() {
             <p className="meta">详情：{item.detail ? JSON.stringify(item.detail) : "无"}</p>
           </article>
         ))}
-        {(data?.logs.length ?? 0) === 0 && <p>暂无管理员操作记录。</p>}
+        {(data?.logs.length ?? 0) === 0 && (
+          <StatePanel
+            variant="empty"
+            title="暂无管理员操作记录"
+            description="管理员执行治理操作后会自动写入审计日志。"
+          />
+        )}
       </section>
     </main>
   );

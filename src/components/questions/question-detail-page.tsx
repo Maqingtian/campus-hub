@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 
@@ -204,7 +205,15 @@ export function QuestionDetailPage() {
 
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
-      {!loading && !data && <p>未找到对应问题，可能已删除或无访问权限。</p>}
+      {!loading && !data && (
+        <StatePanel
+          variant="empty"
+          title="未找到对应问题"
+          description="该问题可能已被删除，或你当前没有访问权限。"
+          actionLabel="返回问题列表"
+          actionHref="/questions"
+        />
+      )}
 
       {data && (
         <>

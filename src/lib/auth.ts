@@ -5,6 +5,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { getUserRoleById, resolveRoleByEmail, syncUserRoleByEmail } from "@/lib/services/users";
+import { normalizeDisplayText } from "@/lib/text";
 
 type LocalTestAccount = {
   email: string;
@@ -28,17 +29,17 @@ function getLocalTestAccounts(): LocalTestAccount[] {
   const rawAccounts: LocalTestAccount[] = [
     {
       email: process.env.TEST_USER_1_EMAIL ?? "student1@local.test",
-      name: process.env.TEST_USER_1_NAME ?? "测试学生一号",
+      name: normalizeDisplayText(process.env.TEST_USER_1_NAME, "测试学生一号"),
       password: process.env.TEST_USER_1_PASSWORD ?? "Pass@123456",
     },
     {
       email: process.env.TEST_USER_2_EMAIL ?? "student2@local.test",
-      name: process.env.TEST_USER_2_NAME ?? "测试学生二号",
+      name: normalizeDisplayText(process.env.TEST_USER_2_NAME, "测试学生二号"),
       password: process.env.TEST_USER_2_PASSWORD ?? "Pass@123456",
     },
     {
       email: process.env.TEST_ADMIN_EMAIL ?? "admin@local.test",
-      name: process.env.TEST_ADMIN_NAME ?? "测试管理员",
+      name: normalizeDisplayText(process.env.TEST_ADMIN_NAME, "测试管理员"),
       password: process.env.TEST_ADMIN_PASSWORD ?? "Admin@123456",
     },
   ];
@@ -172,3 +173,4 @@ export const authOptions: NextAuthOptions = {
 export function auth() {
   return getServerSession(authOptions);
 }
+

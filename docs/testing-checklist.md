@@ -8,6 +8,7 @@
   - `GITHUB_ID`
   - `GITHUB_SECRET`
   - `ADMIN_EMAILS`
+- `.env` 中不建议写中文展示文案；`TEST_*_NAME` 与 `NEXT_PUBLIC_SCHOOL_NAME` 留空时会自动使用代码内默认中文，避免 Windows 编码导致乱码。
 
 ## 2. 初始化命令
 ```bash
@@ -16,7 +17,10 @@ npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:seed
 npm run prisma:seed:demo
+npm run prisma:reset:demo
 ```
+
+说明：`prisma:reset:demo` 会清空并重建本地数据库，再写入基础字典与演示数据，适合答辩前快速恢复环境。
 
 ## 3. 自动化检查命令
 ```bash
@@ -42,7 +46,7 @@ npm run test:api:smoke
   - 邮箱：`admin@local.test`
   - 密码：`Admin@123456`
   - 说明：管理员身份由 `ADMIN_EMAILS` 决定，需包含该邮箱。
-- 如需修改账号，调整 `.env` 中 `TEST_USER_1_*`、`TEST_USER_2_*`、`TEST_ADMIN_*` 配置即可。
+- 如需修改账号，优先调整 `.env` 中邮箱与密码字段；名称字段建议留空，交由系统使用默认中文名称。
 
 ## 3.2 管理台页面拆分
 - `/admin`：管理总览
@@ -78,6 +82,7 @@ npm run test:api:smoke
 - 支持地图点位与食堂窗口两种定位方式。
 - 支持地图点选、地址解析、地点新增。
 - 同一用户对同一地点提交评价时执行更新而非重复新增。
+- 演示数据应包含“`一食堂二楼 8 号窗口·招牌牛肉面`”用于美食推荐验收。
 
 ### 4.6 站内通知
 - 问题收到回答时，提问者可收到通知。

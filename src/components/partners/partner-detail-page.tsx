@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 
@@ -245,7 +246,15 @@ export function PartnerDetailPage() {
 
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
-      {!loading && !data && <p>未找到该搭子需求，可能已被删除。</p>}
+      {!loading && !data && (
+        <StatePanel
+          variant="empty"
+          title="未找到该搭子需求"
+          description="该需求可能已被删除，或你当前无权访问。"
+          actionLabel="返回搭子列表"
+          actionHref="/partners"
+        />
+      )}
 
       {data && (
         <>

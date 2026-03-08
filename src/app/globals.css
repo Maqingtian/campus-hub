@@ -399,6 +399,75 @@ button.secondary:hover {
   color: #1d4ed8;
 }
 
+.state-panel {
+  border: 1px dashed #c5d6f0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, #ffffff, #f7fbff);
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.state-badge {
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #38537a;
+  background: #edf3fd;
+  border: 1px solid #c9d9f1;
+}
+
+.state-title {
+  font-size: 18px;
+  color: #1a365f;
+}
+
+.state-description {
+  color: #4b6384;
+  line-height: 1.6;
+}
+
+.state-loading .state-badge {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.state-error .state-badge {
+  color: #be123c;
+  background: #fff1f2;
+  border-color: #fecdd3;
+}
+
+.state-forbidden .state-badge {
+  color: #7c2d12;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+
+.access-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.access-card {
+  width: min(720px, 100%);
+  display: grid;
+  gap: 14px;
+  border-radius: 20px;
+  border: 1px solid #cdddf4;
+  background:
+    radial-gradient(340px 180px at 100% 0%, rgba(16, 163, 127, 0.12), transparent 68%),
+    radial-gradient(360px 170px at 0% 0%, rgba(15, 95, 214, 0.14), transparent 70%),
+    #ffffff;
+  padding: 18px;
+  box-shadow: 0 18px 38px rgba(16, 49, 95, 0.16);
+}
+
 .map-canvas {
   width: 100%;
   min-height: 430px;
@@ -710,6 +779,11 @@ button.secondary:hover {
   .auth-panel {
     padding: 14px;
     border-radius: 18px;
+  }
+
+  .access-card {
+    padding: 14px;
+    border-radius: 16px;
   }
 
   .auth-brand h1 {

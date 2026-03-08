@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatDate, requestApi } from "@/components/common/api";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 
 type NotificationItem = {
@@ -150,9 +151,17 @@ export function NotificationPage() {
             仅未读
           </button>
         </div>
-        <p className="meta">
-          当前页共 {data?.items.length ?? 0} 条通知，未读 {unreadCount} 条。
-        </p>
+        {loading && !data ? (
+          <StatePanel
+            variant="loading"
+            title="正在加载通知数据"
+            description="通知加载完成后可批量标记为已读。"
+          />
+        ) : (
+          <p className="meta">
+            当前页共 {data?.items.length ?? 0} 条通知，未读 {unreadCount} 条。
+          </p>
+        )}
         <div className="row">
           <label htmlFor="notificationPageSize">每页条数</label>
           <select
@@ -197,7 +206,19 @@ export function NotificationPage() {
             </div>
           </article>
         ))}
-        {!loading && (data?.items.length ?? 0) === 0 && <p>暂无通知。</p>}
+        {!loading && (data?.items.length ?? 0) === 0 && (
+          <StatePanel
+            variant="empty"
+            title="当前暂无通知"
+            description="当你收到回答、搭子申请或地图评价时，会在这里集中提醒。"
+            actions={
+              <>
+                <Link href="/questions">去问答</Link>
+                <Link href="/partners">去搭子</Link>
+              </>
+            }
+          />
+        )}
       </section>
 
       <section className="row" style={{ justifyContent: "space-between" }}>

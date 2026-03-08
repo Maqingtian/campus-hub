@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 import { requestApi } from "@/components/common/api";
 
@@ -180,7 +181,11 @@ export function PartnerListPage() {
           }}
         />
         {loading && !data ? (
-          <p className="meta">正在加载搭子需求数据...</p>
+          <StatePanel
+            variant="loading"
+            title="正在加载搭子需求数据"
+            description="列表加载完成后可查看申请状态与发布者信息。"
+          />
         ) : (
           <p className="meta">
             共 {data?.total ?? 0} 条需求，当前显示 {filteredItems.length} 条。发布需求和申请加入需先完成
@@ -222,9 +227,21 @@ export function PartnerListPage() {
             </p>
           </article>
         ))}
-        {!loading && data && data.items.length === 0 && <p>暂无搭子需求。可先发布一条需求用于联调。</p>}
+        {!loading && data && data.items.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="当前还没有搭子需求"
+            description="可以先发布一条需求，验证申请与处理流程。"
+            actionLabel="去发布需求"
+            actionHref="/partners/new"
+          />
+        )}
         {!loading && data && data.items.length > 0 && filteredItems.length === 0 && (
-          <p>没有匹配当前筛选条件的搭子需求。</p>
+          <StatePanel
+            variant="empty"
+            title="没有匹配当前筛选条件的搭子需求"
+            description="可切换类型筛选、关闭“只看我发布”或清空关键词。"
+          />
         )}
       </div>
 

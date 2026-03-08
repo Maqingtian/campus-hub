@@ -14,7 +14,8 @@
     "prisma:generate": "node node_modules/prisma/build/index.js generate",
     "prisma:migrate": "node node_modules/prisma/build/index.js migrate dev",
     "prisma:seed": "node node_modules/prisma/build/index.js db seed",
-    "prisma:seed:demo": "tsx prisma/seed-demo.ts"
+    "prisma:seed:demo": "tsx prisma/seed-demo.ts",
+    "prisma:reset:demo": "node node_modules/prisma/build/index.js migrate reset --force && npm run prisma:seed && npm run prisma:seed:demo"
   },
   "dependencies": {
     "@next-auth/prisma-adapter": "^1.0.7",

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 
@@ -194,7 +195,11 @@ export function ActivityListPage() {
           </button>
         </div>
         {loading && !data ? (
-          <p className="meta">正在加载活动数据...</p>
+          <StatePanel
+            variant="loading"
+            title="正在加载活动数据"
+            description="列表加载完成后会展示报名人数与活动状态。"
+          />
         ) : (
           <p className="meta">
             共 {data?.total ?? 0} 个活动，当前显示 {filteredItems.length} 个。报名与发布活动需要先完成
@@ -260,9 +265,21 @@ export function ActivityListPage() {
             </article>
           );
         })}
-        {!loading && data && data.items.length === 0 && <p>暂无活动。可先发布一个活动用于测试流程。</p>}
+        {!loading && data && data.items.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="当前还没有活动"
+            description="可以先发布一个活动，验证报名与取消报名流程。"
+            actionLabel="去发布活动"
+            actionHref="/activities/new"
+          />
+        )}
         {!loading && data && data.items.length > 0 && filteredItems.length === 0 && (
-          <p>没有匹配当前筛选条件的活动。</p>
+          <StatePanel
+            variant="empty"
+            title="没有匹配当前筛选条件的活动"
+            description="可切换活动状态筛选或清空关键词后重试。"
+          />
         )}
       </div>
 

@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { useFeedback } from "@/components/common/use-feedback";
 import { formatDate, requestApi } from "@/components/common/api";
 import { MapCanvas } from "@/components/map/map-canvas";
@@ -400,7 +401,13 @@ export function MapMainPage() {
             </p>
           </article>
         ))}
-        {places.length === 0 && <p>暂无地点。</p>}
+        {places.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="当前筛选下暂无地点"
+            description="可先在下方“添加地点”创建一条地图点位或食堂窗口定位。"
+          />
+        )}
       </section>
 
       <section className="list">
@@ -589,7 +596,11 @@ export function MapMainPage() {
             </div>
           </>
         ) : (
-          <p>请先在地点列表中点击“查看评价”。</p>
+          <StatePanel
+            variant="empty"
+            title="请先选择一个地点"
+            description="在上方地点列表点击“查看评价”后，即可查看历史评价并提交新评价。"
+          />
         )}
       </section>
     </main>

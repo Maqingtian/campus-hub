@@ -2,6 +2,7 @@
 
 import { formatDate } from "@/components/common/api";
 import { FeedbackBanner } from "@/components/common/feedback-banner";
+import { StatePanel } from "@/components/common/state-panel";
 import { getDisplayUserName } from "@/components/admin/admin-types";
 import { useAdminOverview } from "@/components/admin/use-admin-overview";
 
@@ -26,6 +27,14 @@ export function AdminAnswersPage() {
       </div>
 
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
+
+      {loading && activeAnswers.length === 0 && deletedAnswers.length === 0 && (
+        <StatePanel
+          variant="loading"
+          title="正在加载回答治理数据"
+          description="加载完成后可对回答执行软删除。"
+        />
+      )}
 
       <section className="list">
         <h2>待治理回答</h2>
@@ -53,7 +62,13 @@ export function AdminAnswersPage() {
             </div>
           </article>
         ))}
-        {activeAnswers.length === 0 && <p>暂无可删除回答。</p>}
+        {activeAnswers.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="暂无可删除回答"
+            description="当前没有需要治理的回答内容。"
+          />
+        )}
       </section>
 
       <section className="list">
@@ -73,7 +88,13 @@ export function AdminAnswersPage() {
             </p>
           </article>
         ))}
-        {deletedAnswers.length === 0 && <p>暂无软删除回答。</p>}
+        {deletedAnswers.length === 0 && (
+          <StatePanel
+            variant="empty"
+            title="暂无软删除回答"
+            description="执行回答软删除后会在这里显示。"
+          />
+        )}
       </section>
     </main>
   );

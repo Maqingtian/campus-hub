@@ -1,8 +1,10 @@
 import {
   ApplicationStatus,
+  MapPlaceLocationType,
   PartnerPostStatus,
   PrismaClient,
   RegistrationStatus,
+  ReviewType,
   Role,
 } from "@prisma/client";
 
@@ -14,7 +16,7 @@ type DemoUser = {
   name: string;
 };
 
-// 保证演示账号存在，便于跨模块构造关联数据。
+// 确保演示账号存在，便于构造跨模块关联数据。
 async function ensureDemoUsers() {
   const users: Array<Omit<DemoUser, "id">> = [
     { email: "qa-demo-owner@local", name: "校园助手甲" },
@@ -123,6 +125,16 @@ async function ensureActivity(payload: {
   });
 
   if (existing) {
+    await prisma.activity.update({
+      where: { id: existing.id },
+      data: {
+        content: payload.content,
+        location: payload.location,
+        startAt: payload.startAt,
+        endAt: payload.endAt,
+        capacity: payload.capacity ?? null,
+      },
+    });
     return existing.id;
   }
 
@@ -134,7 +146,7 @@ async function ensureActivity(payload: {
   return created.id;
 }
 
-// 统一设置活动报名状态，便于构造已报名/已取消等场景。
+// 统一设置活动报名状态，便于构造已报名与已取消场景。
 async function upsertRegistration(activityId: string, userId: string, status: RegistrationStatus) {
   await prisma.activityRegistration.upsert({
     where: {
@@ -233,11 +245,99 @@ async function upsertPartnerApplication(payload: {
   });
 }
 
+// 按标题和创建者确保地图地点存在，支持地图点位与食堂窗口两种定位。
+async function ensureMapPlace(payload: {
+  categoryCode: string;
+  locationType: MapPlaceLocationType;
+  title: string;
+  description?: string;
+  address?: string;
+  latitude?: number;
+  longitude?: number;
+  canteenName?: string;
+  canteenFloor?: string;
+  canteenWindow?: string;
+  creatorId: string;
+}) {
+  const category = await prisma.mapCategory.findUnique({
+    where: { code: payload.categoryCode },
+    select: { id: true },
+  });
+
+  if (!category) {
+    throw new Error(`缺少地图分类：${payload.categoryCode}，请先执行 prisma:seed`);
+  }
+
+  const existing = await prisma.mapPlace.findFirst({
+    where: {
+      title: payload.title,
+      creatorId: payload.creatorId,
+    },
+    select: { id: true },
+  });
+
+  const data = {
+    categoryId: category.id,
+    locationType: payload.locationType,
+    title: payload.title,
+    description: payload.description ?? null,
+    address: payload.address ?? null,
+    latitude: payload.locationType === MapPlaceLocationType.MAP_POINT ? payload.latitude ?? null : null,
+    longitude: payload.locationType === MapPlaceLocationType.MAP_POINT ? payload.longitude ?? null : null,
+    canteenName:
+      payload.locationType === MapPlaceLocationType.CANTEEN_WINDOW ? payload.canteenName ?? null : null,
+    canteenFloor:
+      payload.locationType === MapPlaceLocationType.CANTEEN_WINDOW ? payload.canteenFloor ?? null : null,
+    canteenWindow:
+      payload.locationType === MapPlaceLocationType.CANTEEN_WINDOW ? payload.canteenWindow ?? null : null,
+    creatorId: payload.creatorId,
+  };
+
+  if (existing) {
+    await prisma.mapPlace.update({
+      where: { id: existing.id },
+      data,
+    });
+    return existing.id;
+  }
+
+  const created = await prisma.mapPlace.create({
+    data,
+    select: { id: true },
+  });
+
+  return created.id;
+}
+
+// 同一用户对同一地点只保留一条评价，重复写入时执行更新。
+async function upsertMapReview(payload: {
+  placeId: string;
+  userId: string;
+  type: ReviewType;
+  rating: number;
+  content: string;
+}) {
+  await prisma.mapReview.upsert({
+    where: {
+      placeId_userId: {
+        placeId: payload.placeId,
+        userId: payload.userId,
+      },
+    },
+    update: {
+      type: payload.type,
+      rating: payload.rating,
+      content: payload.content,
+    },
+    create: payload,
+  });
+}
+
 async function main() {
   const users = await ensureDemoUsers();
 
   const question1Id = await ensureQuestion(
-    "校内自习室晚上几点关门？",
+    "校内自习室晚上几点关闭？",
     "最近准备复习算法，想确认教学楼和图书馆自习区的关闭时间，避免白跑。",
     users.owner.id,
   );
@@ -252,14 +352,26 @@ async function main() {
     users.peer.id,
   );
 
-  await ensureAnswer(question1Id, users.helper.id, "图书馆一楼自习区通常 22:30 关闭，考试周可能延长。");
-  await ensureAnswer(question1Id, users.peer.id, "教学楼自习教室多数在 22:00 左右清场，建议提前确认保安通知。");
-  await ensureAnswer(question2Id, users.owner.id, "建议先按“树->图->排序”刷题，每晚做 30 分钟错题回顾。");
+  await ensureAnswer(
+    question1Id,
+    users.helper.id,
+    "图书馆一楼自习区通常 22:30 关闭，考试周可能延长，建议关注馆内公告。",
+  );
+  await ensureAnswer(
+    question1Id,
+    users.peer.id,
+    "教学楼自习教室多数在 22:00 左右清场，可以提前问一下保安当日安排。",
+  );
+  await ensureAnswer(
+    question2Id,
+    users.owner.id,
+    "建议按“树 -> 图 -> 排序”拆成三天，后四天刷题和复盘错题，效果会更稳定。",
+  );
 
   const now = Date.now();
   const activity1Id = await ensureActivity({
     title: "周三晚算法刷题自习",
-    content: "面向期中考试的算法题集中训练，现场会分难度讲解题思路。",
+    content: "面向期中考试的算法题集中训练，现场会按难度分层讲解题思路。",
     location: "图书馆 302 研讨室",
     startAt: new Date(now + 2 * 24 * 60 * 60 * 1000),
     endAt: new Date(now + 2 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000),
@@ -268,7 +380,7 @@ async function main() {
   });
   const activity2Id = await ensureActivity({
     title: "校园晨跑打卡",
-    content: "每周五早晨 6:40 南门集合，轻松跑 3km，适合新手。",
+    content: "每周五早上 6:40 南门集合，轻松跑 3km，适合新手。",
     location: "操场南门",
     startAt: new Date(now + 4 * 24 * 60 * 60 * 1000),
     endAt: new Date(now + 4 * 24 * 60 * 60 * 1000 + 90 * 60 * 1000),
@@ -277,7 +389,7 @@ async function main() {
   });
   await ensureActivity({
     title: "课程设计经验分享（往期）",
-    content: "已结束场次，保留用于页面展示“已结束”活动状态。",
+    content: "已结束场次，用于演示“已结束”活动状态。",
     location: "教学楼 A201",
     startAt: new Date(now - 3 * 24 * 60 * 60 * 1000),
     endAt: new Date(now - 3 * 24 * 60 * 60 * 1000 + 2 * 60 * 60 * 1000),
@@ -330,9 +442,70 @@ async function main() {
   await upsertPartnerApplication({
     postId: post2Id,
     applicantId: users.owner.id,
-    message: "球拍可自带，主要想规律运动。",
+    message: "球拍可自备，主要想规律运动。",
     status: ApplicationStatus.REJECTED,
     reviewedById: users.helper.id,
+  });
+
+  const noodlesPlaceId = await ensureMapPlace({
+    categoryCode: "food",
+    locationType: MapPlaceLocationType.CANTEEN_WINDOW,
+    title: "一食堂二楼 8 号窗口·招牌牛肉面",
+    description: "面条现煮，汤头稳定，晚高峰排队时间约 8-12 分钟。",
+    address: "安徽信息工程学院 一食堂",
+    canteenName: "一食堂",
+    canteenFloor: "二楼",
+    canteenWindow: "8号窗口",
+    creatorId: users.owner.id,
+  });
+  const studyRoomPlaceId = await ensureMapPlace({
+    categoryCode: "study_room",
+    locationType: MapPlaceLocationType.MAP_POINT,
+    title: "图书馆三楼安静自习区",
+    description: "适合晚间复习，插座较多，建议 19:00 前入座。",
+    address: "安徽信息工程学院 图书馆三楼",
+    latitude: 31.134563,
+    longitude: 118.406878,
+    creatorId: users.helper.id,
+  });
+  const avoidPlaceId = await ensureMapPlace({
+    categoryCode: "avoid",
+    locationType: MapPlaceLocationType.MAP_POINT,
+    title: "北门跑道积水点",
+    description: "雨后路面积水明显，夜跑需绕行。",
+    address: "安徽信息工程学院 北门跑道拐角",
+    latitude: 31.135114,
+    longitude: 118.405221,
+    creatorId: users.peer.id,
+  });
+
+  await upsertMapReview({
+    placeId: noodlesPlaceId,
+    userId: users.helper.id,
+    type: ReviewType.RECOMMEND,
+    rating: 5,
+    content: "面条筋道，牛肉分量稳定，属于校内面食优先推荐窗口。",
+  });
+  await upsertMapReview({
+    placeId: noodlesPlaceId,
+    userId: users.peer.id,
+    type: ReviewType.WARN,
+    rating: 3,
+    content: "晚高峰排队较长，赶时间不建议 18:00-18:30 前往。",
+  });
+  await upsertMapReview({
+    placeId: studyRoomPlaceId,
+    userId: users.owner.id,
+    type: ReviewType.RECOMMEND,
+    rating: 4,
+    content: "整体安静，网络稳定，适合双人结对复习。",
+  });
+  await upsertMapReview({
+    placeId: avoidPlaceId,
+    userId: users.helper.id,
+    type: ReviewType.WARN,
+    rating: 2,
+    content: "雨后积水和路灯盲区叠加，建议夜间绕行。",
   });
 
   console.log(
@@ -344,6 +517,8 @@ async function main() {
           questions: 3,
           activities: 3,
           partnerPosts: 3,
+          mapPlaces: 3,
+          mapReviews: 4,
         },
       },
       null,

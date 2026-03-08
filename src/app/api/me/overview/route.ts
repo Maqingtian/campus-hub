@@ -3,7 +3,7 @@ import { fromError, ok } from "@/lib/response";
 import { requireSessionUser } from "@/lib/rbac";
 import { getMyWorkspaceData } from "@/lib/services/workspace";
 
-// 获取当前用户工作台数据。
+// 获取当前登录用户的工作台聚合数据。
 export async function GET() {
   try {
     const session = await auth();

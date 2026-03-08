@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { normalizeDisplayText } from "@/lib/text";
 import type {
   CircleMarker,
   DivIcon,
@@ -40,9 +41,7 @@ function parsePublicNumber(rawValue: string | undefined, fallback: number) {
 const SCHOOL_CENTER = {
   latitude: parsePublicNumber(process.env.NEXT_PUBLIC_SCHOOL_LAT, 31.140086),
   longitude: parsePublicNumber(process.env.NEXT_PUBLIC_SCHOOL_LNG, 118.627201),
-  name:
-    (process.env.NEXT_PUBLIC_SCHOOL_NAME ?? "安徽信息工程学院（新芜校区）").trim() ||
-    "安徽信息工程学院（新芜校区）",
+  name: normalizeDisplayText(process.env.NEXT_PUBLIC_SCHOOL_NAME, "安徽信息工程学院（新芜校区）"),
 };
 
 const MAX_AUTO_LOCATE_DISTANCE_KM = 80;
@@ -447,3 +446,4 @@ export function MapCanvas({
     </div>
   );
 }
+
