@@ -19,6 +19,7 @@
 
 # production
 /build
+/var
 
 # misc
 .DS_Store
@@ -29,12 +30,14 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+prisma-migrate-deploy-debug.log
 
 # env files (can opt-in for committing if needed)
 .env*
 
 # vercel
 .vercel
+.vscode/
 
 # typescript
 *.tsbuildinfo

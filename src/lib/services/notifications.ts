@@ -1,6 +1,7 @@
 ﻿import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
 import { AppError } from "@/lib/errors";
+import { prisma } from "@/lib/prisma";
+import { sendEmail } from "@/lib/services/emails";
 
 export type ListNotificationsInput = {
   userId: string;
@@ -19,9 +20,134 @@ export type CreateNotificationInput = {
   payload?: Prisma.InputJsonValue;
 };
 
-// 创建单条站内通知。
+type NotificationRecipient = {
+  email: string | null;
+  emailVerifiedAt: Date | null;
+  name: string | null;
+  emailNotificationsEnabled: boolean;
+  questionEmailNotificationsEnabled: boolean;
+  activityEmailNotificationsEnabled: boolean;
+  partnerEmailNotificationsEnabled: boolean;
+  mapEmailNotificationsEnabled: boolean;
+  systemEmailNotificationsEnabled: boolean;
+};
+
+function isEmailNotificationEnabled(recipient: NotificationRecipient, type: string) {
+  if (!recipient.email || !recipient.emailVerifiedAt || !recipient.emailNotificationsEnabled) {
+    return false;
+  }
+
+  if (type.startsWith("QUESTION_")) {
+    return recipient.questionEmailNotificationsEnabled;
+  }
+
+  if (type.startsWith("ACTIVITY_")) {
+    return recipient.activityEmailNotificationsEnabled;
+  }
+
+  if (type.startsWith("PARTNER_")) {
+    return recipient.partnerEmailNotificationsEnabled;
+  }
+
+  if (type.startsWith("MAP_")) {
+    return recipient.mapEmailNotificationsEnabled;
+  }
+
+  return recipient.systemEmailNotificationsEnabled;
+}
+
+function getAppBaseUrl() {
+  return (process.env.APP_URL ?? process.env.NEXTAUTH_URL ?? "http://localhost:3000").trim();
+}
+
+function toAbsoluteLink(link: string | null | undefined) {
+  if (!link) {
+    return null;
+  }
+
+  if (link.startsWith("http://") || link.startsWith("https://")) {
+    return link;
+  }
+
+  return `${getAppBaseUrl()}${link.startsWith("/") ? link : `/${link}`}`;
+}
+
+async function deliverNotificationEmail(notification: {
+  recipient: NotificationRecipient;
+  actor: { name: string | null; email: string | null } | null;
+  type: string;
+  title: string;
+  content: string | null;
+  link: string | null;
+  createdAt: Date;
+}) {
+  const recipientEmail = notification.recipient.email;
+
+  if (!recipientEmail || !isEmailNotificationEnabled(notification.recipient, notification.type)) {
+    return null;
+  }
+
+  const actorName = notification.actor?.name ?? notification.actor?.email ?? "系统";
+  const absoluteLink = toAbsoluteLink(notification.link);
+  const textParts = [
+    `你好，${notification.recipient.name ?? "同学"}：`,
+    "",
+    `你收到了一条新的站内通知：${notification.title}`,
+    `触发来源：${actorName}`,
+    `通知时间：${notification.createdAt.toLocaleString("zh-CN", { hour12: false })}`,
+  ];
+
+  if (notification.content) {
+    textParts.push(`通知内容：${notification.content}`);
+  }
+
+  if (absoluteLink) {
+    textParts.push(`查看详情：${absoluteLink}`);
+  }
+
+  textParts.push("", "此邮件由 Campus Hub 自动发送。若你不希望接收邮件提醒，可后续增加邮件通知开关。");
+
+  return sendEmail({
+    to: recipientEmail,
+    subject: `[Campus Hub] ${notification.title}`,
+    text: textParts.join("\n"),
+    html: `
+      <div style="font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #16324f; line-height: 1.75;">
+        <p>你好，${notification.recipient.name ?? "同学"}：</p>
+        <p>你收到了一条新的站内通知：<strong>${notification.title}</strong></p>
+        <p>触发来源：${actorName}</p>
+        <p>通知时间：${notification.createdAt.toLocaleString("zh-CN", { hour12: false })}</p>
+        ${notification.content ? `<p>通知内容：${notification.content}</p>` : ""}
+        ${absoluteLink ? `<p><a href="${absoluteLink}">点击查看详情</a></p>` : ""}
+        <p style="color: #64748b;">此邮件由 Campus Hub 自动发送。</p>
+      </div>
+    `,
+  });
+}
+
+async function dispatchNotificationEmails(
+  items: Array<{
+    recipient: NotificationRecipient;
+    actor: { name: string | null; email: string | null } | null;
+    type: string;
+    title: string;
+    content: string | null;
+    link: string | null;
+    createdAt: Date;
+  }>,
+) {
+  const results = await Promise.allSettled(items.map((item) => deliverNotificationEmail(item)));
+
+  results.forEach((result) => {
+    if (result.status === "rejected") {
+      console.error("通知邮件发送失败", result.reason);
+    }
+  });
+}
+
+// 创建单条站内通知，并尝试同步发送邮件提醒。
 export async function createNotification(input: CreateNotificationInput) {
-  return prisma.notification.create({
+  const created = await prisma.notification.create({
     data: {
       userId: input.userId,
       actorId: input.actorId ?? null,
@@ -37,11 +163,42 @@ export async function createNotification(input: CreateNotificationInput) {
       type: true,
       title: true,
       createdAt: true,
+      content: true,
+      link: true,
+      recipient: {
+        select: {
+          email: true,
+          emailVerifiedAt: true,
+          name: true,
+          emailNotificationsEnabled: true,
+          questionEmailNotificationsEnabled: true,
+          activityEmailNotificationsEnabled: true,
+          partnerEmailNotificationsEnabled: true,
+          mapEmailNotificationsEnabled: true,
+          systemEmailNotificationsEnabled: true,
+        },
+      },
+      actor: {
+        select: {
+          email: true,
+          name: true,
+        },
+      },
     },
   });
+
+  await dispatchNotificationEmails([created]);
+
+  return {
+    id: created.id,
+    userId: created.userId,
+    type: created.type,
+    title: created.title,
+    createdAt: created.createdAt,
+  };
 }
 
-// 批量创建通知（会自动过滤无效项）。
+// 批量创建通知（会自动过滤无效项），并在创建后统一同步邮件。
 export async function createNotifications(inputs: CreateNotificationInput[]) {
   const validItems = inputs.filter(
     (item) => item.userId.length > 0 && item.title.length > 0,
@@ -63,10 +220,38 @@ export async function createNotifications(inputs: CreateNotificationInput[]) {
           link: item.link,
           payload: item.payload,
         },
-        select: { id: true },
+        select: {
+          id: true,
+          recipient: {
+            select: {
+              email: true,
+              emailVerifiedAt: true,
+              name: true,
+              emailNotificationsEnabled: true,
+              questionEmailNotificationsEnabled: true,
+              activityEmailNotificationsEnabled: true,
+              partnerEmailNotificationsEnabled: true,
+              mapEmailNotificationsEnabled: true,
+              systemEmailNotificationsEnabled: true,
+            },
+          },
+          actor: {
+            select: {
+              email: true,
+              name: true,
+            },
+          },
+          type: true,
+          title: true,
+          content: true,
+          link: true,
+          createdAt: true,
+        },
       }),
     ),
   );
+
+  await dispatchNotificationEmails(created);
 
   return { count: created.length };
 }

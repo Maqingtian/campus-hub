@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Manrope, Noto_Sans_SC } from "next/font/google";
 import "./globals.css";
 
@@ -17,8 +17,8 @@ const headingFont = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Campus Hub",
-  description: "校园综合互动平台",
+  title: "校园互动平台 | Campus Hub",
+  description: "面向校园问答、活动、搭子、地图与通知的一体化互动平台",
 };
 
 export default function RootLayout({

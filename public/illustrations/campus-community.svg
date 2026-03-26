@@ -1,0 +1,40 @@
+<svg width="960" height="720" viewBox="0 0 960 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="78" y1="38" x2="874" y2="678" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBFDFF"/>
+      <stop offset="1" stop-color="#ECF6FF"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="612" y1="104" x2="836" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD7AF"/>
+      <stop offset="1" stop-color="#FF945E"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="194" y1="168" x2="760" y2="624" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#32C8BA"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="720" rx="36" fill="url(#bg)"/>
+  <circle cx="756" cy="158" r="72" fill="#EDF6FF"/>
+  <circle cx="756" cy="158" r="44" fill="url(#orange)" opacity="0.92"/>
+  <path d="M76 610C168 560 274 532 392 532C494 532 600 554 706 594C782 622 842 638 902 646V720H76V610Z" fill="#D7EAFF"/>
+  <path d="M96 626C196 578 300 558 404 558C506 558 614 580 700 618C774 650 828 672 876 686" stroke="white" stroke-width="14" stroke-linecap="round" opacity="0.92"/>
+  <rect x="156" y="220" width="648" height="292" rx="34" fill="white" stroke="#CFDCEC" stroke-width="4"/>
+  <rect x="198" y="266" width="168" height="110" rx="26" fill="#1B4C84"/>
+  <rect x="398" y="266" width="168" height="110" rx="26" fill="#25B7A8"/>
+  <rect x="598" y="266" width="168" height="110" rx="26" fill="#FF9A62"/>
+  <circle cx="282" cy="318" r="24" fill="white" fill-opacity="0.22"/>
+  <circle cx="482" cy="318" r="24" fill="white" fill-opacity="0.22"/>
+  <circle cx="682" cy="318" r="24" fill="white" fill-opacity="0.22"/>
+  <rect x="214" y="408" width="532" height="64" rx="22" fill="#F5F9FF"/>
+  <rect x="242" y="432" width="124" height="12" rx="6" fill="#D8E6F6"/>
+  <rect x="394" y="432" width="126" height="12" rx="6" fill="#D8E6F6"/>
+  <rect x="548" y="432" width="126" height="12" rx="6" fill="#D8E6F6"/>
+  <path d="M290 392C332 438 394 468 480 468C566 468 628 438 670 392" stroke="#90B6DA" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="238" cy="188" r="18" fill="#25B7A8" opacity="0.7"/>
+  <circle cx="286" cy="160" r="12" fill="#FF9A62" opacity="0.72"/>
+  <circle cx="340" cy="146" r="8" fill="#1B4C84" opacity="0.52"/>
+  <path d="M164 548C240 520 324 506 418 506C534 506 648 534 742 582" stroke="url(#teal)" stroke-width="18" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="430" cy="516" r="18" fill="#0F766E"/>
+  <circle cx="496" cy="528" r="18" fill="#0F766E" opacity="0.74"/>
+  <circle cx="562" cy="546" r="18" fill="#0F766E" opacity="0.48"/>
+</svg>

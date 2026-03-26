@@ -28,9 +28,9 @@ export async function createAdminAuditLog(actorId: string, input: AdminAuditLogI
   });
 }
 
-// 获取管理台总览数据，包含问题、回答、活动和最近操作日志。
+// 获取管理台总览数据，包含问题、回答、活动、用户账号状态和最近操作日志。
 export async function getAdminOverview() {
-  const [questions, answers, activities, logs] = await prisma.$transaction([
+  const [questions, answers, activities, users, logs] = await prisma.$transaction([
     prisma.question.findMany({
       orderBy: { createdAt: "desc" },
       take: 40,
@@ -111,6 +111,24 @@ export async function getAdminOverview() {
         },
       },
     }),
+    prisma.user.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 60,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        emailVerifiedAt: true,
+        emailNotificationsEnabled: true,
+        createdAt: true,
+        localCredential: {
+          select: {
+            passwordUpdatedAt: true,
+          },
+        },
+      },
+    }),
     prisma.adminAuditLog.findMany({
       orderBy: { createdAt: "desc" },
       take: 100,
@@ -136,6 +154,7 @@ export async function getAdminOverview() {
     questions,
     answers,
     activities,
+    users,
     logs,
   };
 }

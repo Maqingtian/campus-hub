@@ -31,13 +31,13 @@ export function AdminQuestionsPage() {
       {loading && activeQuestions.length === 0 && deletedQuestions.length === 0 && (
         <StatePanel
           variant="loading"
-          title="正在加载问题治理数据"
-          description="加载完成后可直接执行问题软删除操作。"
+          title="正在加载问题数据"
+          description="加载完成后可直接处理问题内容。"
         />
       )}
 
       <section className="list">
-        <h2>待治理问题</h2>
+        <h2>待处理问题</h2>
         <p className="meta">未删除问题 {activeQuestions.length} 条。</p>
 
         {activeQuestions.map((item) => (
@@ -62,7 +62,7 @@ export function AdminQuestionsPage() {
           <StatePanel
             variant="empty"
             title="暂无可删除的问题"
-            description="当前没有需要治理的问题内容。"
+            description="当前没有需要处理的问题内容。"
           />
         )}
       </section>

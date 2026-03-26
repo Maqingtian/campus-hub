@@ -17,6 +17,7 @@ export async function GET(request: Request) {
       pageSize: query.pageSize,
       typeCode: query.type,
       mine: query.mine,
+      applied: query.applied,
       userId: currentUser?.id,
     });
 
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
       typeCode: body.typeCode,
       title: body.title,
       content: body.content,
+      meetingPoint: body.meetingPoint,
+      scheduleText: body.scheduleText,
+      contactNote: body.contactNote,
       maxMembers: body.maxMembers,
     });
 

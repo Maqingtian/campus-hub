@@ -31,7 +31,7 @@ export function AdminActivitiesPage() {
       {loading && visibleActivities.length === 0 && hiddenActivities.length === 0 && (
         <StatePanel
           variant="loading"
-          title="正在加载活动治理数据"
+          title="正在加载活动数据"
           description="加载完成后可执行隐藏与恢复操作。"
         />
       )}

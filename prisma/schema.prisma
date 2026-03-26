@@ -19,8 +19,10 @@ enum RegistrationStatus {
 
 enum ApplicationStatus {
   PENDING
+  WAITLIST
   ACCEPTED
   REJECTED
+  WITHDRAWN
 }
 
 enum PartnerPostStatus {
@@ -38,17 +40,32 @@ enum MapPlaceLocationType {
   CANTEEN_WINDOW
 }
 
+enum EmailVerificationPurpose {
+  REGISTER
+  VERIFY_EMAIL
+}
+
 model User {
   id        String   @id @default(cuid())
   name      String?
   email     String?  @unique
+  emailVerifiedAt DateTime?
   image     String?
   role      Role     @default(USER)
+  emailNotificationsEnabled Boolean @default(true)
+  questionEmailNotificationsEnabled Boolean @default(true)
+  activityEmailNotificationsEnabled Boolean @default(true)
+  partnerEmailNotificationsEnabled Boolean @default(true)
+  mapEmailNotificationsEnabled Boolean @default(true)
+  systemEmailNotificationsEnabled Boolean @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   accounts Account[]
   sessions Session[]
+  localCredential LocalCredential?
+  passwordResetTokens PasswordResetToken[]
+  emailVerificationCodes EmailVerificationCode[]
 
   questions       Question[] @relation("QuestionAuthor")
   questionDeletes Question[] @relation("QuestionDeleter")
@@ -68,6 +85,47 @@ model User {
   adminAuditLogs   AdminAuditLog[] @relation("AdminAuditActor")
   notifications    Notification[] @relation("NotificationRecipient")
   actedNotifications Notification[] @relation("NotificationActor")
+}
+
+model LocalCredential {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  passwordHash      String
+  passwordUpdatedAt DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt, usedAt])
+}
+
+model EmailVerificationCode {
+  id         String                   @id @default(cuid())
+  userId     String?
+  email      String
+  purpose    EmailVerificationPurpose
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime                 @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose, expiresAt])
+  @@index([userId, purpose, expiresAt])
 }
 
 model Account {
@@ -119,9 +177,32 @@ model Question {
   author    User   @relation("QuestionAuthor", fields: [authorId], references: [id])
   deletedBy User?  @relation("QuestionDeleter", fields: [deletedById], references: [id])
   answers   Answer[]
+  questionTags QuestionTag[]
 
   @@index([authorId])
   @@index([deletedAt])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  questionTags QuestionTag[]
+}
+
+model QuestionTag {
+  questionId String
+  tagId      String
+  assignedAt DateTime @default(now())
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  tag      Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, tagId])
+  @@index([tagId])
 }
 
 model Answer {
@@ -198,6 +279,9 @@ model PartnerPost {
   typeId     String
   title      String
   content    String
+  meetingPoint String?
+  scheduleText String?
+  contactNote String?
   ownerId    String
   maxMembers Int?
   status     PartnerPostStatus @default(OPEN)

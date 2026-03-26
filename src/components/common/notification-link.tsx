@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { requestApi } from "@/components/common/api";
 
@@ -8,7 +9,7 @@ type UnreadCountResponse = {
   unreadCount: number;
 };
 
-export function NotificationLink({ enabled }: { enabled: boolean }) {
+export function NotificationLink({ enabled, active = false }: { enabled: boolean; active?: boolean }) {
   const [unreadCount, setUnreadCount] = useState(0);
 
   const loadUnreadCount = useCallback(async () => {
@@ -46,8 +47,12 @@ export function NotificationLink({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <Link href="/notifications" className="notification-nav-link">
-      通知
+    <Link
+      href="/notifications"
+      className={active ? "site-nav-link site-nav-link-active notification-nav-link" : "site-nav-link notification-nav-link"}
+    >
+      <Bell size={16} strokeWidth={2.1} />
+      <span>通知</span>
       {unreadCount > 0 && <span className="notification-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>}
     </Link>
   );

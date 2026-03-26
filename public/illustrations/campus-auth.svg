@@ -1,0 +1,35 @@
+<svg width="960" height="720" viewBox="0 0 960 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="80" y1="36" x2="860" y2="684" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBFDFF"/>
+      <stop offset="1" stop-color="#ECF4FF"/>
+    </linearGradient>
+    <linearGradient id="primary" x1="176" y1="188" x2="708" y2="620" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22B0A3"/>
+      <stop offset="1" stop-color="#155E75"/>
+    </linearGradient>
+    <linearGradient id="warm" x1="670" y1="92" x2="842" y2="266" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFD6AB"/>
+      <stop offset="1" stop-color="#FF9258"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="720" rx="36" fill="url(#bg)"/>
+  <circle cx="764" cy="162" r="78" fill="#E8F6FF"/>
+  <circle cx="764" cy="162" r="52" fill="url(#warm)" opacity="0.9"/>
+  <rect x="120" y="190" width="336" height="340" rx="32" fill="white" stroke="#D0DDED" stroke-width="4"/>
+  <rect x="170" y="242" width="236" height="52" rx="18" fill="#E8F0FB"/>
+  <rect x="170" y="322" width="236" height="52" rx="18" fill="#E8F0FB"/>
+  <rect x="170" y="402" width="236" height="52" rx="18" fill="#1C4D88"/>
+  <rect x="170" y="478" width="120" height="18" rx="9" fill="#D6E5F7"/>
+  <rect x="530" y="188" width="292" height="356" rx="36" fill="url(#primary)"/>
+  <circle cx="676" cy="290" r="72" fill="white" fill-opacity="0.14"/>
+  <path d="M646 290L668 312L710 268" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="590" y="406" width="172" height="18" rx="9" fill="white" fill-opacity="0.82"/>
+  <rect x="590" y="442" width="132" height="18" rx="9" fill="white" fill-opacity="0.62"/>
+  <rect x="590" y="478" width="196" height="18" rx="9" fill="white" fill-opacity="0.62"/>
+  <path d="M128 604C208 560 290 540 384 540C472 540 564 564 666 606C742 636 816 654 900 660V720H128V604Z" fill="#D3E7FF"/>
+  <path d="M176 616C278 574 390 564 494 590C592 614 680 646 786 690" stroke="white" stroke-width="14" stroke-linecap="round" opacity="0.84"/>
+  <path d="M120 120C166 88 234 80 290 98" stroke="#25B5A6" stroke-width="8" stroke-linecap="round" opacity="0.68"/>
+  <circle cx="314" cy="104" r="10" fill="#25B5A6" opacity="0.68"/>
+  <circle cx="350" cy="118" r="7" fill="#FF9B54" opacity="0.68"/>
+</svg>

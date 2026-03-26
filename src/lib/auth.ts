@@ -1,11 +1,17 @@
 ﻿import type { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
-import GitHubProvider from "next-auth/providers/github";
-import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import CredentialsProvider from "next-auth/providers/credentials";
+import GitHubProvider from "next-auth/providers/github";
 import { prisma } from "@/lib/prisma";
-import { getUserRoleById, resolveRoleByEmail, syncUserRoleByEmail } from "@/lib/services/users";
 import { normalizeDisplayText } from "@/lib/text";
+import {
+  getUserRoleById,
+  markUserEmailVerifiedByEmail,
+  syncUserRoleByEmail,
+  upsertLocalTestUser,
+  verifyEmailPasswordUser,
+} from "@/lib/services/users";
 
 type LocalTestAccount = {
   email: string;
@@ -61,12 +67,11 @@ function getLocalTestAccounts(): LocalTestAccount[] {
     accountMap.set(normalized.email, normalized);
   }
 
-  return Array.from(accountMap.values())
-    .map((item) => ({
-      email: item.email,
-      name: item.name,
-      password: item.password,
-    }));
+  return Array.from(accountMap.values()).map((item) => ({
+    email: item.email,
+    name: item.name,
+    password: item.password,
+  }));
 }
 
 const authProviders: NextAuthOptions["providers"] = [
@@ -74,60 +79,54 @@ const authProviders: NextAuthOptions["providers"] = [
     clientId: process.env.GITHUB_ID ?? "",
     clientSecret: process.env.GITHUB_SECRET ?? "",
   }),
-];
+  CredentialsProvider({
+    name: "邮箱登录",
+    credentials: {
+      email: { label: "邮箱", type: "text", placeholder: "student1@local.test" },
+      password: { label: "密码", type: "password" },
+    },
+    async authorize(credentials) {
+      const email = normalizeEmail(credentials?.email ?? "");
+      const password = credentials?.password ?? "";
 
-if (isTestLoginEnabled()) {
-  authProviders.push(
-    CredentialsProvider({
-      name: "测试账号",
-      credentials: {
-        email: { label: "邮箱", type: "text", placeholder: "student1@local.test" },
-        password: { label: "密码", type: "password" },
-      },
-      async authorize(credentials) {
-        const email = normalizeEmail(credentials?.email ?? "");
-        const password = credentials?.password ?? "";
+      if (!email || !password) {
+        throw new Error("请输入邮箱和密码");
+      }
 
-        if (!email || !password) {
-          throw new Error("请输入邮箱和密码");
-        }
-
-        const account = getLocalTestAccounts().find(
-          (item) => item.email === email && item.password === password,
-        );
-
-        if (!account) {
-          throw new Error("测试账号或密码错误");
-        }
-
-        const role = resolveRoleByEmail(account.email);
-        const user = await prisma.user.upsert({
-          where: { email: account.email },
-          update: {
-            name: account.name,
-            role,
-          },
-          create: {
-            email: account.email,
-            name: account.name,
-            role,
-          },
-          select: {
-            id: true,
-            name: true,
-            email: true,
-          },
-        });
-
+      const emailUser = await verifyEmailPasswordUser(email, password);
+      if (emailUser) {
         return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
+          id: emailUser.id,
+          name: emailUser.name,
+          email: emailUser.email,
         };
-      },
-    }),
-  );
-}
+      }
+
+      if (!isTestLoginEnabled()) {
+        throw new Error("邮箱或密码错误");
+      }
+
+      const account = getLocalTestAccounts().find(
+        (item) => item.email === email && item.password === password,
+      );
+
+      if (!account) {
+        throw new Error("邮箱或密码错误");
+      }
+
+      const user = await upsertLocalTestUser({
+        email: account.email,
+        name: account.name,
+      });
+
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      };
+    },
+  }),
+];
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -140,8 +139,11 @@ export const authOptions: NextAuthOptions = {
   providers: authProviders,
   callbacks: {
     // 在登录阶段按 ADMIN_EMAILS 同步用户角色。
-    async signIn({ user }) {
+    async signIn({ user, account }) {
       await syncUserRoleByEmail(user.email);
+      if (account?.provider === "github") {
+        await markUserEmailVerifiedByEmail(user.email);
+      }
       return true;
     },
 
@@ -173,4 +175,3 @@ export const authOptions: NextAuthOptions = {
 export function auth() {
   return getServerSession(authOptions);
 }
-

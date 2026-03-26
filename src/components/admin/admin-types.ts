@@ -53,6 +53,18 @@
       email: string | null;
     } | null;
   }>;
+  users: Array<{
+    id: string;
+    name: string | null;
+    email: string | null;
+    role: "USER" | "ADMIN";
+    emailVerifiedAt: string | null;
+    emailNotificationsEnabled: boolean;
+    createdAt: string;
+    localCredential: {
+      passwordUpdatedAt: string;
+    } | null;
+  }>;
   logs: Array<{
     id: string;
     action: string;

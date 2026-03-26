@@ -7,7 +7,7 @@ export async function GET() {
   try {
     const session = await auth();
     const user = session?.user;
-    const data = await getDashboardData(user?.id);
+    const data = await getDashboardData(user?.id, user?.role);
 
     return ok({
       viewer: {

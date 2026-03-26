@@ -1,4 +1,4 @@
-﻿import type { ApplicationStatus, PartnerPostStatus, Role } from "@prisma/client";
+import type { PartnerPostStatus, Role } from "@prisma/client";
 import { Prisma } from "@prisma/client";
 import { AppError } from "@/lib/errors";
 import { prisma } from "@/lib/prisma";
@@ -9,8 +9,99 @@ export type ListPartnerPostsInput = {
   pageSize: number;
   typeCode?: string;
   mine?: boolean;
+  applied?: boolean;
   userId?: string;
 };
+
+type PartnerApplicationCount = {
+  pendingCount: number;
+  waitlistCount: number;
+  acceptedCount: number;
+  rejectedCount: number;
+  withdrawnCount: number;
+};
+
+function normalizeOptionalText(value: string | null | undefined) {
+  const normalized = value?.trim();
+  return normalized && normalized.length > 0 ? normalized : null;
+}
+
+function getPartnerPostStatusLabel(status: PartnerPostStatus) {
+  return status === "OPEN" ? "招募中" : "已关闭";
+}
+
+function getPartnerPostStatusSummary(status: PartnerPostStatus, isFull: boolean) {
+  if (status === "OPEN" && isFull) {
+    return "人数已满，可候补";
+  }
+
+  return getPartnerPostStatusLabel(status);
+}
+
+function buildPartnerLocationLabel(post: {
+  meetingPoint: string | null;
+}) {
+  return post.meetingPoint ?? "未填写线下集合地点";
+}
+
+function buildPartnerScheduleLabel(post: {
+  scheduleText: string | null;
+}) {
+  return post.scheduleText ?? "未填写时间安排";
+}
+
+function buildPartnerContactLabel(post: {
+  contactNote: string | null;
+}) {
+  return post.contactNote ?? "站内信沟通";
+}
+
+function createEmptyApplicationCount(): PartnerApplicationCount {
+  return {
+    pendingCount: 0,
+    waitlistCount: 0,
+    acceptedCount: 0,
+    rejectedCount: 0,
+    withdrawnCount: 0,
+  };
+}
+
+function mapPartnerApplicationCounts(
+  rows: Array<{
+    postId: string;
+    status: "PENDING" | "WAITLIST" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
+    _count: {
+      _all: number;
+    };
+  }>,
+) {
+  const countMap = new Map<string, PartnerApplicationCount>();
+
+  for (const item of rows) {
+    const current = countMap.get(item.postId) ?? createEmptyApplicationCount();
+
+    if (item.status === "PENDING") {
+      current.pendingCount = item._count._all;
+    } else if (item.status === "WAITLIST") {
+      current.waitlistCount = item._count._all;
+    } else if (item.status === "ACCEPTED") {
+      current.acceptedCount = item._count._all;
+    } else if (item.status === "REJECTED") {
+      current.rejectedCount = item._count._all;
+    } else if (item.status === "WITHDRAWN") {
+      current.withdrawnCount = item._count._all;
+    }
+
+    countMap.set(item.postId, current);
+  }
+
+  return countMap;
+}
+
+// 人数已满但仍开放招募时，新的申请进入候补队列。
+function resolveInitialApplicationStatus(isFull: boolean) {
+  return isFull ? "WAITLIST" : "PENDING";
+}
 
 // 查询可用搭子类型。
 export async function listPartnerTypes() {
@@ -26,10 +117,14 @@ export async function listPartnerTypes() {
   });
 }
 
-// 分页查询搭子需求，可按类型筛选。
+// 分页查询搭子需求，可按类型、我发布或我申请筛选。
 export async function listPartnerPosts(input: ListPartnerPostsInput) {
-  const { page, pageSize, typeCode, mine, userId } = input;
+  const { page, pageSize, typeCode, mine, applied, userId } = input;
   const skip = (page - 1) * pageSize;
+
+  if ((mine || applied) && !userId) {
+    throw new AppError("未登录", "UNAUTHORIZED", 401);
+  }
 
   const where: Prisma.PartnerPostWhereInput = {};
 
@@ -38,11 +133,13 @@ export async function listPartnerPosts(input: ListPartnerPostsInput) {
   }
 
   if (mine) {
-    if (!userId) {
-      throw new AppError("未登录", "UNAUTHORIZED", 401);
-    }
-
     where.ownerId = userId;
+  } else if (applied) {
+    where.applications = {
+      some: {
+        applicantId: userId,
+      },
+    };
   } else {
     where.status = "OPEN";
   }
@@ -58,6 +155,9 @@ export async function listPartnerPosts(input: ListPartnerPostsInput) {
         id: true,
         title: true,
         content: true,
+        meetingPoint: true,
+        scheduleText: true,
+        contactNote: true,
         ownerId: true,
         maxMembers: true,
         status: true,
@@ -85,8 +185,10 @@ export async function listPartnerPosts(input: ListPartnerPostsInput) {
     ids.length === 0
       ? []
       : await prisma.partnerApplication.groupBy({
-          by: ["postId"],
-          where: { postId: { in: ids } },
+          by: ["postId", "status"],
+          where: {
+            postId: { in: ids },
+          },
           _count: { _all: true },
         });
 
@@ -98,18 +200,30 @@ export async function listPartnerPosts(input: ListPartnerPostsInput) {
           select: { postId: true, status: true },
         });
 
-  const countMap = new Map(applicationCountRows.map((item) => [item.postId, item._count._all]));
+  const countMap = mapPartnerApplicationCounts(applicationCountRows);
   const myMap = new Map(myApplications.map((item) => [item.postId, item.status]));
 
   return {
     total,
     page,
     pageSize,
-    items: items.map((item) => ({
-      ...item,
-      applicationCount: countMap.get(item.id) ?? 0,
-      myApplicationStatus: myMap.get(item.id) ?? null,
-    })),
+    items: items.map((item) => {
+      const counts = countMap.get(item.id) ?? createEmptyApplicationCount();
+      const isFull = item.maxMembers !== null && counts.acceptedCount >= item.maxMembers;
+
+      return {
+        ...item,
+        locationLabel: buildPartnerLocationLabel(item),
+        scheduleLabel: buildPartnerScheduleLabel(item),
+        contactLabel: buildPartnerContactLabel(item),
+        statusLabel: getPartnerPostStatusSummary(item.status, isFull),
+        applicationCount:
+          counts.pendingCount + counts.waitlistCount + counts.acceptedCount + counts.rejectedCount,
+        ...counts,
+        isFull,
+        myApplicationStatus: myMap.get(item.id) ?? null,
+      };
+    }),
   };
 }
 
@@ -122,6 +236,9 @@ export async function getPartnerPostDetail(postId: string, userId?: string, role
       typeId: true,
       title: true,
       content: true,
+      meetingPoint: true,
+      scheduleText: true,
+      contactNote: true,
       ownerId: true,
       maxMembers: true,
       status: true,
@@ -149,6 +266,43 @@ export async function getPartnerPostDetail(postId: string, userId?: string, role
 
   const canViewApplications = Boolean(userId && (userId === post.ownerId || role === "ADMIN"));
 
+  const applicationRows = await prisma.partnerApplication.findMany({
+    where: { postId },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      status: true,
+      message: true,
+      applicantId: true,
+      reviewedAt: true,
+      reviewedById: true,
+      createdAt: true,
+      updatedAt: true,
+      applicant: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+  });
+
+  const counts = applicationRows.reduce<PartnerApplicationCount>((current, item) => {
+    if (item.status === "PENDING") {
+      current.pendingCount += 1;
+    } else if (item.status === "WAITLIST") {
+      current.waitlistCount += 1;
+    } else if (item.status === "ACCEPTED") {
+      current.acceptedCount += 1;
+    } else if (item.status === "REJECTED") {
+      current.rejectedCount += 1;
+    } else if (item.status === "WITHDRAWN") {
+      current.withdrawnCount += 1;
+    }
+    return current;
+  }, createEmptyApplicationCount());
+
   const myApplication = !userId
     ? null
     : await prisma.partnerApplication.findUnique({
@@ -167,42 +321,34 @@ export async function getPartnerPostDetail(postId: string, userId?: string, role
         },
       });
 
-  const receivedApplications = canViewApplications
-    ? await prisma.partnerApplication.findMany({
-        where: { postId },
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          status: true,
-          message: true,
-          applicantId: true,
-          reviewedAt: true,
-          reviewedById: true,
-          createdAt: true,
-          updatedAt: true,
-          applicant: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-            },
-          },
-        },
-      })
-    : [];
-
-  const acceptedCount = await prisma.partnerApplication.count({
-    where: {
-      postId,
-      status: "ACCEPTED",
-    },
-  });
+  const isFull = post.maxMembers !== null && counts.acceptedCount >= post.maxMembers;
 
   return {
     ...post,
-    acceptedCount,
+    locationLabel: buildPartnerLocationLabel(post),
+    scheduleLabel: buildPartnerScheduleLabel(post),
+    contactLabel: buildPartnerContactLabel(post),
+    acceptedCount: counts.acceptedCount,
+    pendingCount: counts.pendingCount,
+    waitlistCount: counts.waitlistCount,
+    rejectedCount: counts.rejectedCount,
+    withdrawnCount: counts.withdrawnCount,
+    applicationCount:
+      counts.pendingCount + counts.waitlistCount + counts.acceptedCount + counts.rejectedCount,
+    isFull,
+    remainingSlots: post.maxMembers === null ? null : Math.max(post.maxMembers - counts.acceptedCount, 0),
     myApplication,
-    applications: canViewApplications ? receivedApplications : null,
+    acceptedMembers: canViewApplications
+      ? applicationRows
+          .filter((item) => item.status === "ACCEPTED")
+          .map((item) => ({
+            id: item.id,
+            applicantId: item.applicantId,
+            createdAt: item.createdAt,
+            applicant: item.applicant,
+          }))
+      : null,
+    applications: canViewApplications ? applicationRows : null,
   };
 }
 
@@ -213,6 +359,9 @@ export async function createPartnerPost(
     typeCode: string;
     title: string;
     content: string;
+    meetingPoint?: string;
+    scheduleText?: string;
+    contactNote?: string;
     maxMembers?: number;
   },
 ) {
@@ -236,6 +385,9 @@ export async function createPartnerPost(
       ownerId,
       title: payload.title,
       content: payload.content,
+      meetingPoint: normalizeOptionalText(payload.meetingPoint),
+      scheduleText: normalizeOptionalText(payload.scheduleText),
+      contactNote: normalizeOptionalText(payload.contactNote),
       maxMembers: payload.maxMembers,
     },
     select: {
@@ -256,6 +408,9 @@ export async function updatePartnerPost(
     typeCode?: string;
     title?: string;
     content?: string;
+    meetingPoint?: string | null;
+    scheduleText?: string | null;
+    contactNote?: string | null;
     maxMembers?: number | null;
     status?: PartnerPostStatus;
   },
@@ -296,6 +451,12 @@ export async function updatePartnerPost(
     data: {
       title: payload.title,
       content: payload.content,
+      meetingPoint:
+        payload.meetingPoint === undefined ? undefined : normalizeOptionalText(payload.meetingPoint),
+      scheduleText:
+        payload.scheduleText === undefined ? undefined : normalizeOptionalText(payload.scheduleText),
+      contactNote:
+        payload.contactNote === undefined ? undefined : normalizeOptionalText(payload.contactNote),
       maxMembers: payload.maxMembers,
       status: payload.status,
       ...(typeId ? { typeId } : {}),
@@ -309,7 +470,7 @@ export async function updatePartnerPost(
   });
 }
 
-// 申请加入搭子需求。
+// 申请加入搭子需求，撤回后的申请可重新提交。
 export async function createPartnerApplication(postId: string, applicantId: string, message?: string) {
   const post = await prisma.partnerPost.findUnique({
     where: { id: postId },
@@ -317,6 +478,7 @@ export async function createPartnerApplication(postId: string, applicantId: stri
       id: true,
       title: true,
       ownerId: true,
+      maxMembers: true,
       status: true,
     },
   });
@@ -333,12 +495,54 @@ export async function createPartnerApplication(postId: string, applicantId: stri
     throw new AppError("该搭子需求已关闭", "CONFLICT", 409);
   }
 
-  try {
-    const application = await prisma.partnerApplication.create({
-      data: {
+  const acceptedCount = post.maxMembers
+    ? await prisma.partnerApplication.count({
+        where: {
+          postId,
+          status: "ACCEPTED",
+        },
+      })
+    : 0;
+  const isFull = post.maxMembers !== null && acceptedCount >= post.maxMembers;
+  const initialStatus = resolveInitialApplicationStatus(isFull);
+
+  const existingApplication = await prisma.partnerApplication.findUnique({
+    where: {
+      postId_applicantId: {
         postId,
         applicantId,
-        message,
+      },
+    },
+    select: {
+      id: true,
+      status: true,
+    },
+  });
+
+  let application:
+    | {
+        id: string;
+        postId: string;
+        applicantId: string;
+        status: "PENDING" | "WAITLIST" | "ACCEPTED" | "REJECTED" | "WITHDRAWN";
+        createdAt: Date;
+      }
+    | undefined;
+
+  if (existingApplication) {
+    if (existingApplication.status !== "WITHDRAWN") {
+      throw new AppError("你已申请过该搭子需求", "CONFLICT", 409);
+    }
+
+    application = await prisma.partnerApplication.update({
+      where: {
+        id: existingApplication.id,
+      },
+      data: {
+        status: initialStatus,
+        message: normalizeOptionalText(message),
+        reviewedAt: null,
+        reviewedById: null,
       },
       select: {
         id: true,
@@ -348,29 +552,145 @@ export async function createPartnerApplication(postId: string, applicantId: stri
         createdAt: true,
       },
     });
+  } else {
+    application = await prisma.partnerApplication.create({
+      data: {
+        postId,
+        applicantId,
+        message: normalizeOptionalText(message),
+        status: initialStatus,
+      },
+      select: {
+        id: true,
+        postId: true,
+        applicantId: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+  }
 
-    // 申请创建后通知需求发布者。
+  // 申请创建后通知需求发布者。
+  await createNotification({
+    userId: post.ownerId,
+    actorId: applicantId,
+    type: "PARTNER_APPLICATION_RECEIVED",
+    title: "你的搭子需求收到了新申请",
+    content:
+      application.status === "WAITLIST"
+        ? `《${post.title}》有同学加入候补队列`
+        : `《${post.title}》有同学申请加入`,
+    link: `/partners/${postId}`,
+    payload: {
+      postId,
+      applicationId: application.id,
+      status: application.status,
+    },
+  });
+
+  if (application.status === "WAITLIST") {
     await createNotification({
-      userId: post.ownerId,
-      actorId: applicantId,
-      type: "PARTNER_APPLICATION_RECEIVED",
-      title: "你的搭子需求收到了新申请",
-      content: `《${post.title}》有同学申请加入`,
+      userId: applicantId,
+      type: "PARTNER_APPLICATION_WAITLISTED",
+      title: "你已加入搭子候补列表",
+      content: `《${post.title}》当前人数已满，你的申请已进入候补队列`,
       link: `/partners/${postId}`,
       payload: {
         postId,
         applicationId: application.id,
+        status: application.status,
+      },
+    });
+  }
+
+  return application;
+}
+
+// 撤回当前用户的搭子申请。
+export async function withdrawPartnerApplication(postId: string, applicantId: string) {
+  const result = await prisma.$transaction(async (tx) => {
+    const post = await tx.partnerPost.findUnique({
+      where: { id: postId },
+      select: {
+        id: true,
+        title: true,
+        ownerId: true,
       },
     });
 
-    return application;
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      throw new AppError("你已申请过该搭子需求", "CONFLICT", 409);
+    if (!post) {
+      throw new AppError("搭子需求不存在", "NOT_FOUND", 404);
     }
 
-    throw error;
-  }
+    const application = await tx.partnerApplication.findUnique({
+      where: {
+        postId_applicantId: {
+          postId,
+          applicantId,
+        },
+      },
+      select: {
+        id: true,
+        status: true,
+      },
+    });
+
+    if (!application) {
+      throw new AppError("申请不存在", "NOT_FOUND", 404);
+    }
+
+    if (application.status === "WITHDRAWN") {
+      return {
+        id: application.id,
+        status: "WITHDRAWN" as const,
+        ownerId: post.ownerId,
+        postTitle: post.title,
+      };
+    }
+
+    if (application.status === "REJECTED") {
+      throw new AppError("已被拒绝的申请无需撤回", "CONFLICT", 409);
+    }
+
+    const updated = await tx.partnerApplication.update({
+      where: {
+        id: application.id,
+      },
+      data: {
+        status: "WITHDRAWN",
+        reviewedAt: null,
+        reviewedById: null,
+      },
+      select: {
+        id: true,
+        status: true,
+      },
+    });
+
+    return {
+      ...updated,
+      ownerId: post.ownerId,
+      postTitle: post.title,
+    };
+  });
+
+  await createNotification({
+    userId: result.ownerId,
+    actorId: applicantId,
+    type: "PARTNER_APPLICATION_WITHDRAWN",
+    title: "有一条搭子申请被撤回",
+    content: `《${result.postTitle}》的申请已被对方撤回`,
+    link: `/partners/${postId}`,
+    payload: {
+      postId,
+      status: result.status,
+    },
+  });
+
+  return {
+    id: result.id,
+    status: result.status,
+  };
 }
 
 // 查询收到的申请，仅需求发布者或管理员可执行。
@@ -413,13 +733,13 @@ export async function listReceivedApplications(postId: string, viewerId: string,
   });
 }
 
-// 审核申请状态，仅允许 PENDING -> ACCEPTED/REJECTED。
+// 审核申请状态，允许待处理或候补中的申请流转为通过/拒绝。
 export async function reviewPartnerApplication(
   postId: string,
   applicationId: string,
   reviewerId: string,
   reviewerRole: Role,
-  status: ApplicationStatus,
+  status: "ACCEPTED" | "REJECTED",
 ) {
   const result = await prisma.$transaction(async (tx) => {
     const post = await tx.partnerPost.findUnique({
@@ -457,8 +777,8 @@ export async function reviewPartnerApplication(
       throw new AppError("申请不存在", "NOT_FOUND", 404);
     }
 
-    if (application.status !== "PENDING") {
-      throw new AppError("该申请已处理", "CONFLICT", 409);
+    if (application.status !== "PENDING" && application.status !== "WAITLIST") {
+      throw new AppError("只有待处理或候补中的申请可以审核", "CONFLICT", 409);
     }
 
     if (status === "ACCEPTED" && post.maxMembers) {
@@ -490,26 +810,11 @@ export async function reviewPartnerApplication(
       },
     });
 
-    if (status === "ACCEPTED" && post.maxMembers) {
-      const acceptedCount = await tx.partnerApplication.count({
-        where: {
-          postId,
-          status: "ACCEPTED",
-        },
-      });
-
-      if (acceptedCount >= post.maxMembers && post.status !== "CLOSED") {
-        await tx.partnerPost.update({
-          where: { id: postId },
-          data: { status: "CLOSED" },
-        });
-      }
-    }
-
     return {
       updated,
       applicantId: application.applicantId,
       postTitle: post.title,
+      previousStatus: application.status,
     };
   });
 
@@ -518,8 +823,19 @@ export async function reviewPartnerApplication(
     userId: result.applicantId,
     actorId: reviewerId,
     type: "PARTNER_APPLICATION_REVIEWED",
-    title: status === "ACCEPTED" ? "你的搭子申请已通过" : "你的搭子申请被拒绝",
-    content: `《${result.postTitle}》申请结果：${status === "ACCEPTED" ? "通过" : "拒绝"}`,
+    title:
+      status === "ACCEPTED"
+        ? result.previousStatus === "WAITLIST"
+          ? "你的搭子候补已转为通过"
+          : "你的搭子申请已通过"
+        : "你的搭子申请被拒绝",
+    content: `《${result.postTitle}》申请结果：${
+      status === "ACCEPTED"
+        ? result.previousStatus === "WAITLIST"
+          ? "候补转正"
+          : "通过"
+        : "拒绝"
+    }`,
     link: `/partners/${postId}`,
     payload: {
       postId,

@@ -183,11 +183,15 @@ CREATE TABLE "public"."MapCategory" (
 CREATE TABLE "public"."MapPlace" (
     "id" TEXT NOT NULL,
     "categoryId" TEXT NOT NULL,
+    "locationType" "public"."MapPlaceLocationType" NOT NULL DEFAULT 'MAP_POINT',
     "title" TEXT NOT NULL,
     "description" TEXT,
     "address" TEXT,
-    "latitude" DECIMAL(9,6) NOT NULL,
-    "longitude" DECIMAL(9,6) NOT NULL,
+    "latitude" DECIMAL(9,6),
+    "longitude" DECIMAL(9,6),
+    "canteenName" TEXT,
+    "canteenFloor" TEXT,
+    "canteenWindow" TEXT,
     "creatorId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -259,6 +263,9 @@ CREATE INDEX "PartnerPost_ownerId_idx" ON "public"."PartnerPost"("ownerId");
 
 -- CreateIndex
 CREATE INDEX "PartnerPost_status_idx" ON "public"."PartnerPost"("status");
+
+-- CreateIndex
+CREATE INDEX "MapPlace_locationType_idx" ON "public"."MapPlace"("locationType");
 
 -- CreateIndex
 CREATE INDEX "PartnerApplication_applicantId_idx" ON "public"."PartnerApplication"("applicantId");

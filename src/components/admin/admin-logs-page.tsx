@@ -48,7 +48,7 @@ export function AdminLogsPage() {
           <StatePanel
             variant="empty"
             title="暂无管理员操作记录"
-            description="管理员执行治理操作后会自动写入审计日志。"
+            description="管理员执行操作后，这里会自动留下记录。"
           />
         )}
       </section>

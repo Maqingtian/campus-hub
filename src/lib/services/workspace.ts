@@ -1,8 +1,9 @@
-import { prisma } from "@/lib/prisma";
+﻿import { prisma } from "@/lib/prisma";
 
-// 读取“我的工作台”数据，聚合我发布与我参与的核心记录。
+// 读取“我的工作台”聚合数据，集中展示我发布和我参与的核心记录。
 export async function getMyWorkspaceData(userId: string) {
   const [
+    accountSettings,
     myQuestions,
     myOrganizedActivities,
     myRegisteredActivities,
@@ -10,6 +11,28 @@ export async function getMyWorkspaceData(userId: string) {
     myPartnerApplications,
     myMapPlaces,
   ] = await prisma.$transaction([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        emailVerifiedAt: true,
+        role: true,
+        emailNotificationsEnabled: true,
+        questionEmailNotificationsEnabled: true,
+        activityEmailNotificationsEnabled: true,
+        partnerEmailNotificationsEnabled: true,
+        mapEmailNotificationsEnabled: true,
+        systemEmailNotificationsEnabled: true,
+        createdAt: true,
+        localCredential: {
+          select: {
+            passwordUpdatedAt: true,
+          },
+        },
+      },
+    }),
     prisma.question.findMany({
       where: {
         authorId: userId,
@@ -180,6 +203,26 @@ export async function getMyWorkspaceData(userId: string) {
   }
 
   return {
+    accountSettings: accountSettings
+      ? {
+          id: accountSettings.id,
+          name: accountSettings.name,
+          email: accountSettings.email,
+          emailVerifiedAt: accountSettings.emailVerifiedAt,
+          role: accountSettings.role,
+          emailNotificationsEnabled: accountSettings.emailNotificationsEnabled,
+          emailNotificationPreferences: {
+            question: accountSettings.questionEmailNotificationsEnabled,
+            activity: accountSettings.activityEmailNotificationsEnabled,
+            partner: accountSettings.partnerEmailNotificationsEnabled,
+            map: accountSettings.mapEmailNotificationsEnabled,
+            system: accountSettings.systemEmailNotificationsEnabled,
+          },
+          hasPasswordLogin: Boolean(accountSettings.localCredential),
+          passwordUpdatedAt: accountSettings.localCredential?.passwordUpdatedAt ?? null,
+          createdAt: accountSettings.createdAt,
+        }
+      : null,
     myQuestions: myQuestions.map((item) => ({
       ...item,
       answerCount: questionAnswerCountMap.get(item.id) ?? 0,
@@ -207,7 +250,7 @@ export async function getMyWorkspaceData(userId: string) {
         item.canteenFloor &&
         item.canteenWindow
           ? `${item.canteenName} ${item.canteenFloor} ${item.canteenWindow}`
-          : item.address ?? "未填写",
+          : item.address ?? "未填写位置",
     })),
   };
 }

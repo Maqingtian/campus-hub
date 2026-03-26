@@ -1,7 +1,7 @@
-﻿import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth";
+import { getQuestionDetail, updateQuestion } from "@/lib/services/questions";
 import { fromError, ok } from "@/lib/response";
 import { requireSessionUser } from "@/lib/rbac";
-import { getQuestionDetail, updateQuestion } from "@/lib/services/questions";
 import { updateQuestionSchema } from "@/lib/validators/questions";
 
 // 获取问题详情。

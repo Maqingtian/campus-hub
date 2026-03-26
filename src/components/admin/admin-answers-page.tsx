@@ -31,13 +31,13 @@ export function AdminAnswersPage() {
       {loading && activeAnswers.length === 0 && deletedAnswers.length === 0 && (
         <StatePanel
           variant="loading"
-          title="正在加载回答治理数据"
-          description="加载完成后可对回答执行软删除。"
+          title="正在加载回答数据"
+          description="加载完成后可直接处理回答内容。"
         />
       )}
 
       <section className="list">
-        <h2>待治理回答</h2>
+        <h2>待处理回答</h2>
         <p className="meta">未删除回答 {activeAnswers.length} 条。</p>
 
         {activeAnswers.map((item) => (
@@ -66,7 +66,7 @@ export function AdminAnswersPage() {
           <StatePanel
             variant="empty"
             title="暂无可删除回答"
-            description="当前没有需要治理的回答内容。"
+            description="当前没有需要处理的回答内容。"
           />
         )}
       </section>

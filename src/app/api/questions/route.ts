@@ -1,8 +1,8 @@
-﻿import { auth } from "@/lib/auth";
+import { auth } from "@/lib/auth";
+import { createQuestion, listQuestions } from "@/lib/services/questions";
 import { fromError, ok } from "@/lib/response";
 import { requireSessionUser } from "@/lib/rbac";
 import { createQuestionSchema, questionListQuerySchema } from "@/lib/validators/questions";
-import { createQuestion, listQuestions } from "@/lib/services/questions";
 
 // 获取问题分页列表。
 export async function GET(request: Request) {
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     const user = requireSessionUser(session);
     const body = createQuestionSchema.parse(await request.json());
 
-    const data = await createQuestion(user.id, body.title, body.content);
+    const data = await createQuestion(user.id, body.title, body.content, body.tags);
     return ok(data, 201);
   } catch (error) {
     return fromError(error);
