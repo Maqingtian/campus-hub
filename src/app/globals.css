@@ -1,6 +1,8 @@
 @import "leaflet/dist/leaflet.css";
 
 :root {
+  --font-body: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  --font-heading: "Avenir Next", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --bg: #f4f6fb;
   --bg-soft: #eef5ff;
   --surface: rgba(255, 255, 255, 0.9);
