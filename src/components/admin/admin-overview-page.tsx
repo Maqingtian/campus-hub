@@ -47,7 +47,7 @@ export function AdminOverviewPage() {
   return (
     <main className="page-panel admin-panel">
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1 className="page-title">管理总览</h1>
+        <h1 className="page-title">管理概况</h1>
         <button className="secondary" type="button" onClick={() => load(true)} disabled={loading}>
           {loading ? "刷新中..." : "刷新"}
         </button>

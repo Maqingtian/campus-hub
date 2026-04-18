@@ -55,8 +55,8 @@ export function BusinessInsightBoard({
   metrics,
   breakdown,
   highlights,
-  breakdownTitle = "内容分布",
-  highlightsTitle = "值得先看",
+  breakdownTitle = "分类统计",
+  highlightsTitle = "最近几项",
 }: BusinessInsightBoardProps) {
   const maxBreakdown = Math.max(...breakdown.map((item) => item.value), 1);
 
@@ -70,7 +70,7 @@ export function BusinessInsightBoard({
         </div>
         <div className="business-insight-mark">
           <BarChart3 size={18} strokeWidth={2.1} />
-          <span>Overview</span>
+          <span>概况</span>
         </div>
       </div>
 

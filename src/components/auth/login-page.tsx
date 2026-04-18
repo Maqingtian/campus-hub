@@ -38,7 +38,7 @@ function mapSignInError(error: string | null) {
 }
 
 function getRoleLabel(isAdmin: boolean) {
-  return isAdmin ? "管理账号" : "普通账号";
+  return isAdmin ? "管理员" : "普通用户";
 }
 
 export function LoginPage({ testAccounts }: LoginPageProps) {
@@ -95,7 +95,7 @@ export function LoginPage({ testAccounts }: LoginPageProps) {
         return;
       }
 
-      showSuccess("登录成功，正在进入社区。");
+      showSuccess("登录成功，正在进入页面。");
       router.push(result.url ?? callbackUrl);
       router.refresh();
     } catch (error) {
@@ -118,30 +118,30 @@ export function LoginPage({ testAccounts }: LoginPageProps) {
         <aside className="login-minimal-intro">
           <div className="login-minimal-copy">
             <span className="hero-kicker">Campus Hub</span>
-            <h1>登录后，继续你的校园日常</h1>
-            <p>问题、活动、搭子、地图和通知都会跟着你的账号接起来。</p>
+            <h1>登录后可看通知和记录</h1>
+            <p>问题、活动、搭子、地图和通知都会跟着你的账号保留下来。</p>
           </div>
 
           <div className="login-minimal-points">
             <article className="login-minimal-point">
               <Mail size={16} strokeWidth={2.1} />
               <div>
-                <strong>一个邮箱就够了</strong>
-                <p>找回密码、接收提醒和账号确认都用同一个邮箱。</p>
+                <strong>一个邮箱就够</strong>
+                <p>收确认邮件、找回密码和接收提醒都用这个邮箱。</p>
               </div>
             </article>
             <article className="login-minimal-point">
               <Sparkles size={16} strokeWidth={2.1} />
               <div>
-                <strong>AI 助手随时在</strong>
-                <p>登录后可以直接接住问答、活动和搭子里的智能建议。</p>
+                <strong>AI 助手可用</strong>
+                <p>登录后可以在问答、活动和搭子页继续提问。</p>
               </div>
             </article>
             <article className="login-minimal-point">
               <KeyRound size={16} strokeWidth={2.1} />
               <div>
-                <strong>进入后立刻可用</strong>
-                <p>通知、工作台和个人记录会自动回到你上次停下来的地方。</p>
+                <strong>记录会保留</strong>
+                <p>登录后可以接着看自己的通知、报名和申请。</p>
               </div>
             </article>
           </div>
@@ -159,7 +159,7 @@ export function LoginPage({ testAccounts }: LoginPageProps) {
             </div>
             <div className="login-minimal-metrics">
               <div>
-                <span>核心入口</span>
+                <span>常用页面</span>
                 <strong>5</strong>
               </div>
               <div>
@@ -167,8 +167,8 @@ export function LoginPage({ testAccounts }: LoginPageProps) {
                 <strong>2</strong>
               </div>
               <div>
-                <span>进入后</span>
-                <strong>继续使用</strong>
+                <span>登录后</span>
+                <strong>继续查看</strong>
               </div>
             </div>
           </div>
@@ -176,9 +176,9 @@ export function LoginPage({ testAccounts }: LoginPageProps) {
 
         <section className="login-minimal-panel">
           <header className="login-minimal-panel-head">
-            <p className="auth-kicker">统一登录入口</p>
+            <p className="auth-kicker">登录入口</p>
             <h2>登录 Campus Hub</h2>
-            <p>用你常用的方式登录，继续查看通知、内容和协作记录。</p>
+            <p>用邮箱或 GitHub 登录，继续查看通知、记录和个人页面。</p>
           </header>
 
           {queryErrorText && <FeedbackBanner type="error" message={queryErrorText} />}
@@ -233,12 +233,12 @@ export function LoginPage({ testAccounts }: LoginPageProps) {
             <section className="login-minimal-accounts">
               <div className="section-head section-head-compact">
                 <div>
-                  <h3>开发环境快捷入口</h3>
-                  <p className="meta">仅在显式开启时显示，不会出现在正式交付环境中。</p>
+                  <h3>开发入口</h3>
+                  <p className="meta">只在显式开启时显示，不会默认出现在正式环境。</p>
                 </div>
                 <span className="viewer-role viewer-role-admin-lite">
                   <ShieldCheck size={14} strokeWidth={2.1} />
-                  调试可见
+                  开发可见
                 </span>
               </div>
 

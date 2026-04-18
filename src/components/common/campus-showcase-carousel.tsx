@@ -92,7 +92,7 @@ export function CampusShowcaseCarousel() {
               <div className="campus-carousel-overlay">
                 <div className="campus-carousel-pill">
                   <Sparkles size={14} strokeWidth={2.1} />
-                  校园场景
+                  页面预览
                 </div>
                 <div className="campus-carousel-stat-row">
                   {slide.stats.map((item) => (

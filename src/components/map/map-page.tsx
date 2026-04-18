@@ -431,9 +431,9 @@ export function MapMainPage() {
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
       <SceneShowcase
-        eyebrow="空间总览"
-        title="一张地图，串起校园里的吃、学、走与找"
-        description="找地点、看评价、补信息都在同一处完成，地图不再只是坐标展示。"
+        eyebrow="地图"
+        title="最近的校园地点"
+        description="找地点、看评价和补信息都在这一页。"
         imageSrc={campusMedia.mapScene.imageSrc}
         imageAlt={campusMedia.mapScene.imageAlt}
         chips={["地图点位", "食堂窗口", "推荐 / 避雷", "地图选点"]}

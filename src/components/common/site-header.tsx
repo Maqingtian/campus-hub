@@ -36,32 +36,32 @@ const navItems = [
     href: "/",
     label: "首页",
     icon: LayoutGrid,
-    headline: "社区首页",
-    description: "热点、待办和最新动态都会先落在这里。",
+    headline: "首页",
+    description: "最近发布、待办和新通知会显示在这里。",
     focus: "dashboard",
   },
   {
     href: "/questions",
     label: "问答",
     icon: MessageSquareText,
-    headline: "问答社区",
-    description: "课程问题、校园经验和日常求助都能在这里继续聊下去。",
+    headline: "问答列表",
+    description: "问题、回复和标签都在这里。",
     focus: "questions",
   },
   {
     href: "/activities",
     label: "活动",
     icon: CalendarRange,
-    headline: "活动广场",
-    description: "从发现活动到报名参加，节奏都放在同一个地方。",
+    headline: "活动列表",
+    description: "时间、地点和报名人数都写在列表里。",
     focus: "activities",
   },
   {
     href: "/partners",
     label: "搭子",
     icon: UsersRound,
-    headline: "搭子匹配",
-    description: "发需求、收申请、等结果，都能看得明明白白。",
+    headline: "搭子列表",
+    description: "招募信息、申请状态和人数都能看到。",
     focus: "partners",
   },
   {
@@ -69,7 +69,7 @@ const navItems = [
     label: "地图",
     icon: MapPinned,
     headline: "校园地图",
-    description: "地点、窗口和路线经验会慢慢沉淀成一张真正好用的地图。",
+    description: "教室、窗口、常用地点和评价都在图上。",
     focus: "map",
   },
   {
@@ -77,7 +77,7 @@ const navItems = [
     label: "AI 助手",
     icon: Bot,
     headline: "AI 助手",
-    description: "帮你先读内容、理清提醒，再决定下一步。",
+    description: "想问什么，直接在这里开口。",
     focus: "ai",
   },
 ];
@@ -95,63 +95,63 @@ function getRoleLabel(role: string | null | undefined) {
 function getCurrentSection(pathname: string) {
   if (pathname === "/notifications") {
     return {
-      label: "当前页面",
+      label: "所在页面",
       headline: "通知中心",
-      description: "重要提醒和最近消息都会先汇到这里。",
+      description: "未读通知、报名提醒和申请消息都在这里。",
       focus: "notifications",
     };
   }
 
   if (pathname === "/me") {
     return {
-      label: "当前页面",
-      headline: "我的工作台",
-      description: "跟你有关的问题、活动、搭子和账号设置都集中在这里。",
+      label: "所在页面",
+      headline: "我的页面",
+      description: "我的问题、报名、申请和账号设置都在这里。",
       focus: "workspace",
     };
   }
 
   if (pathname.startsWith("/settings/notifications")) {
     return {
-      label: "当前页面",
+      label: "所在页面",
       headline: "通知设置",
-      description: "把邮箱提醒和分类订阅调到你刚好舒服的程度。",
+      description: "邮件确认、提醒开关和订阅分类都在这里。",
       focus: "notifications",
     };
   }
 
   if (pathname.startsWith("/login")) {
     return {
-      label: "当前页面",
+      label: "所在页面",
       headline: "登录",
-      description: "登录后，提醒、工作台和个人记录都会接起来。",
+      description: "登录后即可查看通知、记录和个人页面。",
       focus: "auth",
     };
   }
 
   if (pathname.startsWith("/register")) {
     return {
-      label: "当前页面",
+      label: "所在页面",
       headline: "注册",
-      description: "用一个常用邮箱把你的校园账号建立起来。",
+      description: "用邮箱注册后，记录会保留在账号里。",
       focus: "auth",
     };
   }
 
   if (pathname.startsWith("/forgot-password") || pathname.startsWith("/reset-password")) {
     return {
-      label: "当前页面",
+      label: "所在页面",
       headline: "找回账号",
-      description: "把账号重新接回来，不耽误继续使用。",
+      description: "用邮箱重设密码，原来的记录不会丢。",
       focus: "auth",
     };
   }
 
   if (pathname.startsWith("/admin")) {
     return {
-      label: "当前页面",
+      label: "所在页面",
       headline: "管理台",
-      description: "处理内容、查看记录和确认系统状态都在这里。",
+      description: "处理记录、隐藏内容和账号状态都在这里。",
       focus: "admin",
     };
   }
@@ -161,7 +161,7 @@ function getCurrentSection(pathname: string) {
   );
 
   return {
-    label: "当前页面",
+    label: "所在页面",
     headline: matched?.headline ?? navItems[0].headline,
     description: matched?.description ?? navItems[0].description,
     focus: matched?.focus ?? navItems[0].focus,
@@ -172,32 +172,32 @@ function getAiLink(pathname: string, focus: string) {
   const promptMap: Array<{ match: (value: string) => boolean; prompt: string }> = [
     {
       match: (value) => value.startsWith("/questions"),
-      prompt: "结合当前问答内容，帮我找出最值得先回答的问题。",
+      prompt: "哪些问题还没有回复",
     },
     {
       match: (value) => value.startsWith("/activities"),
-      prompt: "根据现在的活动安排，帮我看看哪些活动值得先关注。",
+      prompt: "哪些活动还在报名",
     },
     {
       match: (value) => value.startsWith("/partners"),
-      prompt: "根据现在的搭子需求，帮我看看哪些方向最值得继续发。",
+      prompt: "哪些帖子申请多还没处理完",
     },
     {
       match: (value) => value.startsWith("/map"),
-      prompt: "根据当前地图内容，帮我整理下一批值得补充的地点。",
+      prompt: "哪些地点的说明还不够",
     },
     {
       match: (value) => value === "/notifications" || value.startsWith("/settings/notifications"),
-      prompt: "请把我现在最要紧的提醒整理成一份待办。",
+      prompt: "最近哪些通知最要紧",
     },
     {
       match: (value) => value === "/me",
-      prompt: "根据我的工作台内容，帮我排一下今天先做什么。",
+      prompt: "今天先处理什么",
     },
   ];
 
   const matched = promptMap.find((item) => item.match(pathname));
-  const prompt = matched?.prompt ?? "结合首页动态，帮我看看现在最值得先做什么。";
+  const prompt = matched?.prompt ?? "今天该看什么";
 
   return `/ai?focus=${encodeURIComponent(focus)}&prompt=${encodeURIComponent(prompt)}`;
 }
@@ -285,20 +285,20 @@ export function SiteHeader({ viewer, children }: SiteHeaderProps) {
             <div className="site-topbar-utility">
               <span className="type-badge type-badge-system">
                 <Sparkles size={14} strokeWidth={2.1} />
-                AI 助手在线
+                AI 在线
               </span>
               <div className="site-topbar-pill-row">
                 <Link href={aiLink} className="site-topbar-pill">
                   <Bot size={14} strokeWidth={2.1} />
-                  让 AI 先看
+                  问问 AI
                 </Link>
                 <Link href={viewer ? "/notifications" : "/login?callbackUrl=/notifications"} className="site-topbar-pill">
                   <BellRing size={14} strokeWidth={2.1} />
-                  {viewer ? "通知中心" : "登录后查看通知"}
+                  {viewer ? "通知" : "登录后看通知"}
                 </Link>
                 <Link href={viewer ? "/me" : "/questions/new"} className="site-topbar-pill">
                   <UserRound size={14} strokeWidth={2.1} />
-                  {viewer ? "我的工作台" : "去发一个问题"}
+                  {viewer ? "我的页面" : "发问题"}
                 </Link>
               </div>
             </div>
@@ -313,11 +313,11 @@ export function SiteHeader({ viewer, children }: SiteHeaderProps) {
                     {getRoleLabel(viewer.role)}
                   </span>
                   <strong>{viewer.name ?? viewer.email ?? "已登录用户"}</strong>
-                  <p>{viewer.email ?? "当前会话账号"}</p>
+                  <p>{viewer.email ?? "登录邮箱"}</p>
                 </div>
                 <div className="site-account-actions">
                   <Link href="/me" className="ghost-link">
-                    我的工作台
+                    我的页面
                   </Link>
                   <Link href="/settings/notifications" className="ghost-link">
                     <BellRing size={16} strokeWidth={2.1} />
@@ -332,12 +332,12 @@ export function SiteHeader({ viewer, children }: SiteHeaderProps) {
               <div className="site-account-card site-account-card-anonymous">
                 <div className="site-account-head">
                   <span className="viewer-role viewer-role-neutral">游客模式</span>
-                  <strong>登录后继续查看你的通知和记录</strong>
-                  <p>登录后可以查看个人待办、通知、工作台和账号设置。</p>
+                  <strong>登录后可看通知和记录</strong>
+                  <p>登录后可以查看待办、通知和账号设置。</p>
                 </div>
                 <div className="site-account-actions">
                   <Link href="/login?callbackUrl=/" className="ghost-link ghost-link-primary">
-                    前往登录
+                    去登录
                   </Link>
                   <Link href="/register?callbackUrl=/" className="ghost-link">
                     邮箱注册

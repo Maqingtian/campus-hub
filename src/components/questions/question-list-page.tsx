@@ -190,26 +190,26 @@ export function QuestionListPage() {
   return (
     <main className="page-panel question-page-modern">
       <ModuleHero
-        eyebrow="社区问答"
-        title="遇到问题，先来这里找答案"
-        description="课程、生活和校园经验都会慢慢沉淀成能继续被看见的内容。"
+        eyebrow="问答列表"
+        title="最近的问题"
+        description="问题、回复和常用标签都在这里。"
         artSrc={campusMedia.questionListHero.imageSrc}
         artAlt={campusMedia.questionListHero.imageAlt}
-        chips={["标签聚合", "继续追问", "回答数量可见", "内容持续沉淀"]}
+        chips={["常用标签", "新回复", "回复数量", "发布时间"]}
         stats={[
-          { label: "内容范围", value: "学习 + 生活", note: "课程问题和校园经验都能聊。" },
-          { label: "浏览方式", value: "先看列表", note: "挑到感兴趣的再进详情。" },
-          { label: "内容重点", value: "提问与回答", note: "越聊越清楚。" },
+          { label: "看什么", value: "标题和回复", note: "扫一眼就能知道是不是你要找的。" },
+          { label: "内容范围", value: "课程 / 生活", note: "课程和校园生活里的问题都能找到。" },
+          { label: "标签筛选", value: "按标签找", note: "点标签就能继续缩小范围。" },
         ]}
         highlights={[
-          { label: "当前标签", value: selectedTagLabel },
-          { label: "当前分页", value: `${data?.page ?? page} / ${totalPages}` },
+          { label: "标签", value: selectedTagLabel },
+          { label: "页码", value: `${data?.page ?? page} / ${totalPages}` },
         ]}
         actions={
           <>
             <Link href="/questions/new" className="inline-link">
               <MessageSquarePlus size={16} strokeWidth={2.1} />
-              发布问题
+              发问题
             </Link>
             <button className="secondary" type="button" onClick={() => void load(true)} disabled={loading}>
               <RefreshCw size={16} strokeWidth={2.1} />
@@ -220,92 +220,92 @@ export function QuestionListPage() {
       />
 
       <BusinessInsightBoard
-        eyebrow="问答概览"
-        title="先看哪里还热，再决定先回哪条"
-        description="你可以先从有讨论、有缺口、或者刚刚更新的问题开始。"
+        eyebrow="问答概况"
+        title="回复和新问题"
+        description="回复多的、刚发出的、还没人回的，都会放在前面。"
         metrics={[
           {
-            label: "可见问题",
+            label: "问题数",
             value: filteredItems.length,
-            note: "当前筛选下能看到的问题数。",
+            note: "符合筛选条件的问题数。",
             tone: "primary",
           },
           {
-            label: "平均回答",
+            label: "平均回复",
             value: questionStats.averageAnswers,
-            note: "现在的讨论深度。",
+            note: "每条问题的平均回复数。",
             tone: "sky",
           },
           {
             label: "待回复",
             value: questionStats.unansweredCount,
-            note: "还在等人来答。",
+            note: "还没人回复的问题。",
             tone: "accent",
           },
           {
             label: "标签数",
             value: questionStats.tagCoverage,
-            note: "当前涉及的话题范围。",
+            note: "本页出现过的标签数。",
             tone: "neutral",
           },
         ]}
-        breakdownTitle="回答情况"
+        breakdownTitle="回复情况"
         breakdown={[
           {
-            label: "已有回答",
+            label: "已有回复",
             value: questionStats.answeredCount,
-            note: "已经有人接住了。",
+            note: "这些问题已经有人接着聊了。",
             tone: "primary",
           },
           {
-            label: "待补回答",
+            label: "待回复",
             value: questionStats.unansweredCount,
-            note: "现在最适合出手的部分。",
+            note: "这些问题还没人回。",
             tone: "accent",
           },
           {
-            label: "讨论较热",
+            label: "讨论较多",
             value: questionStats.hotCount,
-            note: "已经聊起来的问题。",
+            note: "回复数在 3 条及以上。",
             tone: "sky",
           },
           {
-            label: "当前命中",
+            label: "筛选结果",
             value: filteredItems.length,
-            note: "筛选后的结果数。",
+            note: "本页还在显示的问题。",
             tone: "neutral",
           },
         ]}
-        highlightsTitle="值得先看"
+        highlightsTitle="最近几项"
         highlights={[
           {
-            label: "讨论最多",
-            value: questionStats.mostDiscussed?.title ?? "还没有明显热点",
+            label: "回复最多",
+            value: questionStats.mostDiscussed?.title ?? "还没有明显的讨论",
             note: questionStats.mostDiscussed
-              ? `${questionStats.mostDiscussed.answerCount} 条回答`
-              : "可以先看最新提问。",
+              ? `${questionStats.mostDiscussed.answerCount} 条回复`
+              : "看看新发的问题。",
             href: questionStats.mostDiscussed ? `/questions/${questionStats.mostDiscussed.id}` : undefined,
           },
           {
-            label: "最新提问",
+            label: "最新问题",
             value: questionStats.newestQuestion?.title ?? "还没有新问题",
             note: questionStats.newestQuestion
-              ? `发布于 ${formatDate(questionStats.newestQuestion.createdAt)}`
-              : "等下一条新内容出现。",
+              ? `发布时间：${formatDate(questionStats.newestQuestion.createdAt)}`
+              : "等下一条新问题。",
             href: questionStats.newestQuestion ? `/questions/${questionStats.newestQuestion.id}` : undefined,
           },
           {
-            label: "当前热门标签",
+            label: "常用标签",
             value:
               questionStats.topTags[0] ? `#${questionStats.topTags[0].name}` : selectedTag ? `#${selectedTagLabel}` : "全部标签",
             note: questionStats.topTags[0]
-              ? `命中 ${questionStats.topTags[0].count} 条问题`
-              : "可以换个标签继续看。",
+              ? `本页有 ${questionStats.topTags[0].count} 条问题`
+              : "换个标签继续看。",
           },
           {
             label: "关键词",
             value: keyword.trim() ? keyword.trim() : "未输入",
-            note: selectedTag ? `标签：${selectedTagLabel}` : "当前未限制标签。",
+            note: selectedTag ? `已选标签：${selectedTagLabel}` : "现在没有限制标签。",
           },
         ]}
       />
@@ -315,26 +315,26 @@ export function QuestionListPage() {
       <section className="module-surface">
         <div className="section-head">
           <div>
-            <h2>筛选与浏览</h2>
-            <p className="meta">先缩小范围，再决定点开哪条看详情。</p>
+            <h2>筛选问题</h2>
+            <p className="meta">按关键词和标签缩小范围。</p>
           </div>
         </div>
 
         <div className="module-stat-ribbon">
           <article className="module-stat-card">
-            <span>问题总量</span>
+            <span>问题总数</span>
             <strong>{data?.total ?? 0}</strong>
-            <p>当前累计的问题数。</p>
+            <p>全部问题数量。</p>
           </article>
           <article className="module-stat-card">
-            <span>当前可见</span>
+            <span>筛选结果</span>
             <strong>{filteredItems.length}</strong>
-            <p>当前筛选后的结果。</p>
+            <p>筛选后还能看到的问题。</p>
           </article>
           <article className="module-stat-card">
-            <span>热门标签</span>
-            <strong>{questionStats.topTags[0]?.name ?? "还没有"}</strong>
-            <p>现在讨论最多的话题。</p>
+            <span>常用标签</span>
+            <strong>{questionStats.topTags[0]?.name ?? "暂无"}</strong>
+            <p>本页出现最多的标签。</p>
           </article>
         </div>
 
@@ -375,7 +375,7 @@ export function QuestionListPage() {
           <div className="module-tag-head">
             <span className="chip-label">
               <Tags size={14} strokeWidth={2.1} />
-              热门标签
+              常用标签
             </span>
             {selectedTag ? (
               <button className="secondary" type="button" onClick={() => onSelectTag(selectedTag)}>
@@ -407,11 +407,7 @@ export function QuestionListPage() {
       </section>
 
       {loading && !data ? (
-        <StatePanel
-          variant="loading"
-          title="正在加载问答内容"
-          description="正在同步问题列表和标签。"
-        />
+        <StatePanel variant="loading" title="正在加载问答" description="列表马上就好。" />
       ) : null}
 
       <section className="collection-grid">
@@ -427,7 +423,7 @@ export function QuestionListPage() {
                   <strong>{item.title}</strong>
                 </Link>
               </div>
-              <span className="collection-badge">{item.answerCount} 条回答</span>
+              <span className="collection-badge">{item.answerCount} 条回复</span>
             </div>
 
             <p className="collection-card-excerpt">{truncateText(item.content, 180)}</p>
@@ -439,7 +435,7 @@ export function QuestionListPage() {
               <span className="collection-meta-pill">{formatDate(item.createdAt)}</span>
               <span className="collection-meta-pill">
                 <Sparkles size={14} strokeWidth={2.1} />
-                {item.answerCount === 0 ? "等你来答" : "可以继续追问"}
+                {item.answerCount === 0 ? "还没有回复" : "可以继续追问"}
               </span>
             </div>
 
@@ -455,9 +451,9 @@ export function QuestionListPage() {
       {!loading && data && data.items.length === 0 ? (
         <StatePanel
           variant="empty"
-          title="这里还没有问题"
-          description="发出第一条问题后，这里就会慢慢热起来。"
-          actionLabel="去发布问题"
+          title="还没有问题"
+          description="发出第一条问题后，这里就会显示出来。"
+          actionLabel="发问题"
           actionHref="/questions/new"
         />
       ) : null}
@@ -466,7 +462,7 @@ export function QuestionListPage() {
         <StatePanel
           variant="empty"
           title="没有找到符合条件的问题"
-          description="换个关键词、标签，或者回到全部问题继续看。"
+          description="换个关键词或标签试试。"
         />
       ) : null}
 

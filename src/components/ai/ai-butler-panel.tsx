@@ -150,122 +150,122 @@ function getButlerConfig(focus: ButlerFocusKey): ButlerConfig {
     dashboard: {
       key: "dashboard",
       eyebrow: "AI 助手",
-      title: "先看今天最值得处理的事",
-      description: "我会结合首页动态、待办和最近更新，帮你把顺序排清楚。",
-      prompt: "结合首页动态，帮我看看今天最值得先做的三件事。",
-      promptAlt: "基于现在的社区状态，给我一份简短的今日概览。",
+      title: "首页可问",
+      description: "适合问最近更新、通知和待办。",
+      prompt: "今天该看什么",
+      promptAlt: "按最近更新列出三条要看的内容",
       primaryHref: "/",
-      primaryLabel: "查看首页",
+      primaryLabel: "看首页",
       secondaryHref: "/questions/new",
-      secondaryLabel: "去发一个问题",
+      secondaryLabel: "发问题",
     },
     questions: {
       key: "questions",
-      eyebrow: "AI 问答助手",
-      title: "先找到值得回答的问题",
-      description: "我会先看热度、标签和未回复内容，再帮你决定从哪条开始。",
-      prompt: "结合当前问答内容，帮我找出最值得先回答的问题。",
-      promptAlt: "根据现在的热门标签，帮我推荐几个值得继续聊的话题。",
+      eyebrow: "AI 问答",
+      title: "问答页可问",
+      description: "适合查未回复问题、标签和新提问。",
+      prompt: "哪些问题还没有回复",
+      promptAlt: "按标签列出最近讨论多的问题",
       primaryHref: "/questions",
-      primaryLabel: "查看问答",
+      primaryLabel: "看问答",
       secondaryHref: "/questions/new",
-      secondaryLabel: "发一个问题",
+      secondaryLabel: "发问题",
     },
     activities: {
       key: "activities",
-      eyebrow: "AI 活动助手",
-      title: "先看哪些活动更值得去",
-      description: "我会结合时间、报名情况和地点，帮你更快判断下一步。",
-      prompt: "根据当前活动列表，帮我看看哪些活动值得先关注。",
-      promptAlt: "如果想让活动页更热闹一些，下一批活动适合补什么方向？",
+      eyebrow: "AI 活动",
+      title: "活动页可问",
+      description: "适合查报名、时间和地点。",
+      prompt: "哪些活动还在报名",
+      promptAlt: "列出这周开始且报名较多的活动",
       primaryHref: "/activities",
-      primaryLabel: "查看活动",
+      primaryLabel: "看活动",
       secondaryHref: "/activities/new",
-      secondaryLabel: "发起活动",
+      secondaryLabel: "发活动",
     },
     partners: {
       key: "partners",
-      eyebrow: "AI 搭子助手",
-      title: "先看哪些需求最该跟进",
-      description: "我会先把招募热度、待处理申请和你的进度整理出来。",
-      prompt: "根据当前搭子需求，帮我看看哪些方向最值得继续发。",
-      promptAlt: "从现在的申请情况看，哪些需求最需要尽快处理？",
+      eyebrow: "AI 搭子",
+      title: "搭子页可问",
+      description: "适合查申请、招募状态和人数。",
+      prompt: "哪些帖子申请多还没处理完",
+      promptAlt: "列出申请多、还没处理完的帖子",
       primaryHref: "/partners",
-      primaryLabel: "查看搭子",
+      primaryLabel: "看搭子",
       secondaryHref: "/partners/new",
-      secondaryLabel: "发布需求",
+      secondaryLabel: "发搭子",
     },
     map: {
       key: "map",
-      eyebrow: "AI 地图助手",
-      title: "先补最有用的地点信息",
-      description: "我会结合已有点位和最近更新，帮你找出下一批值得补充的地点。",
-      prompt: "根据当前地图内容，帮我整理下一批值得补充的地点。",
-      promptAlt: "如果想让地图更好用，哪些分类现在最需要补内容？",
+      eyebrow: "AI 地图",
+      title: "地图页可问",
+      description: "适合查新地点和说明不全的地点。",
+      prompt: "哪些地点的说明还不够",
+      promptAlt: "最近补了哪些新地点和评价",
       primaryHref: "/map",
-      primaryLabel: "查看地图",
+      primaryLabel: "看地图",
       secondaryHref: "/ai",
-      secondaryLabel: "继续对话",
+      secondaryLabel: "继续问",
     },
     notifications: {
       key: "notifications",
-      eyebrow: "AI 通知助手",
-      title: "先把消息理顺，再决定先看哪条",
-      description: "我会把提醒压缩成更清楚的待办，帮你少翻一点列表。",
-      prompt: "请把我现在最要紧的提醒整理成一份待办。",
-      promptAlt: "如果想让通知更清爽一点，现在最适合怎么调？",
+      eyebrow: "AI 通知",
+      title: "通知页可问",
+      description: "适合整理未读消息和待办。",
+      prompt: "最近哪些通知最要紧",
+      promptAlt: "哪些消息可以晚点看",
       primaryHref: "/notifications",
-      primaryLabel: "查看通知",
+      primaryLabel: "看通知",
       secondaryHref: "/settings/notifications",
-      secondaryLabel: "调整提醒",
+      secondaryLabel: "改设置",
     },
     workspace: {
       key: "workspace",
-      eyebrow: "AI 工作台助手",
-      title: "先把今天的顺序排出来",
-      description: "我会结合你自己的问题、报名和申请，把事情排得更容易下手。",
-      prompt: "根据我的工作台内容，帮我排一下今天先做什么。",
-      promptAlt: "如果我现在只有半小时，最适合先处理哪几件事？",
+      eyebrow: "AI 个人页",
+      title: "我的页面可问",
+      description: "适合看我的记录和今天要处理的事。",
+      prompt: "今天先处理什么",
+      promptAlt: "半小时内先做哪几件事",
       primaryHref: "/me",
-      primaryLabel: "查看工作台",
+      primaryLabel: "看我的页",
       secondaryHref: "/ai",
-      secondaryLabel: "继续对话",
+      secondaryLabel: "继续问",
     },
     admin: {
       key: "admin",
-      eyebrow: "AI 管理助手",
-      title: "先看最近需要留意的内容",
-      description: "我会先把处理记录和近期变化收起来，方便你快速判断。",
-      prompt: "根据当前管理台数据，帮我整理一份简短的风险摘要。",
-      promptAlt: "从最近的处理记录里，帮我看看哪些内容值得继续留意。",
+      eyebrow: "AI 管理台",
+      title: "管理台可问",
+      description: "适合查处理记录和隐藏内容。",
+      prompt: "最近哪些内容需要查看",
+      promptAlt: "最近哪些内容反复被处理",
       primaryHref: "/admin",
-      primaryLabel: "进入管理台",
+      primaryLabel: "进管理台",
       secondaryHref: "/ai",
       secondaryLabel: "生成摘要",
     },
     auth: {
       key: "auth",
-      eyebrow: "AI 上手助手",
-      title: "先把账号接起来",
-      description: "登录或注册后，通知、工作台和个人记录都会跟着连上。",
-      prompt: "登录后我最适合先看哪几个入口？",
-      promptAlt: "如果我是第一次来，应该按什么顺序开始用？",
+      eyebrow: "AI 账号",
+      title: "登录后看什么",
+      description: "适合问常用入口和账号相关操作。",
+      prompt: "登录后先去哪个入口",
+      promptAlt: "第一次使用时该看哪些页面",
       primaryHref: "/login?callbackUrl=/",
-      primaryLabel: "前往登录",
+      primaryLabel: "去登录",
       secondaryHref: "/register?callbackUrl=/",
-      secondaryLabel: "邮箱注册",
+      secondaryLabel: "去注册",
     },
     ai: {
       key: "ai",
       eyebrow: "AI 助手",
-      title: "把问题丢给我，我帮你先理一遍",
-      description: "无论你想看热点、写内容还是安排待办，都可以直接从这里开始。",
-      prompt: "基于当前站内内容，帮我整理一份简短的今日建议。",
-      promptAlt: "从问答、活动、搭子、地图和通知里，各给我一条现在最值得做的事。",
+      title: "直接提问",
+      description: "可问问题、活动、搭子、通知和待办。",
+      prompt: "列出现在可以直接去做的三件事",
+      promptAlt: "各找一条最近值得看的问题、活动和通知",
       primaryHref: "/ai",
-      primaryLabel: "继续对话",
+      primaryLabel: "继续问",
       secondaryHref: "/",
-      secondaryLabel: "回到首页",
+      secondaryLabel: "回首页",
     },
   };
 
@@ -279,48 +279,48 @@ function getFocusSignals(focus: ButlerFocusKey, data: DashboardDigest | null): B
       data.todo.pendingReceivedApplications +
       data.todo.pendingMyApplications
     : 0;
-  const hotTag = data?.community.hotTags[0]?.name ?? "还没有明显热点";
-  const latestActivity = data?.latest.activities[0]?.title ?? "还没有新活动";
-  const latestPartnerType = data?.latest.partnerPosts[0]?.type.name ?? "还没有新类型";
-  const latestPlace = data?.latest.mapPlaces[0]?.title ?? "还没有新地点";
+  const hotTag = data?.community.hotTags[0]?.name ?? "暂无标签";
+  const latestActivity = data?.latest.activities[0]?.title ?? "暂无活动";
+  const latestPartnerType = data?.latest.partnerPosts[0]?.type.name ?? "暂无类型";
+  const latestPlace = data?.latest.mapPlaces[0]?.title ?? "暂无地点";
 
   if (focus === "questions") {
     return [
-      { label: "问题数", value: data?.metrics.questionCount ?? 0, note: "现在能继续参与的问题。" },
-      { label: "待回复", value: data?.todo?.unansweredMyQuestions ?? 0, note: "还在等回应的问题。" },
-      { label: "热门标签", value: hotTag, note: "现在讨论得最多的话题。" },
+      { label: "问题数", value: data?.metrics.questionCount ?? 0, note: "本页可见的问题数。" },
+      { label: "待回复", value: data?.todo?.unansweredMyQuestions ?? 0, note: "还没人回复的问题。" },
+      { label: "常用标签", value: hotTag, note: "最近常出现的标签。" },
     ];
   }
 
   if (focus === "activities") {
     return [
-      { label: "活动数", value: data?.metrics.activityCount ?? 0, note: "当前可见的活动总量。" },
+      { label: "活动数", value: data?.metrics.activityCount ?? 0, note: "本页可见的活动数。" },
       { label: "我的报名", value: data?.todo?.upcomingMyRegistrations ?? 0, note: "你已经报上的活动。" },
-      { label: "最近活动", value: latestActivity, note: "最新一场活动。" },
+      { label: "最近活动", value: latestActivity, note: "最近一场活动。" },
     ];
   }
 
   if (focus === "partners") {
     return [
-      { label: "需求数", value: data?.metrics.partnerPostCount ?? 0, note: "现在还能申请的需求。" },
+      { label: "帖子数", value: data?.metrics.partnerPostCount ?? 0, note: "本页可见的帖子数。" },
       { label: "待处理", value: data?.todo?.pendingReceivedApplications ?? 0, note: "还没处理完的申请。" },
-      { label: "最近类型", value: latestPartnerType, note: "最新一条需求所属类型。" },
+      { label: "最近类型", value: latestPartnerType, note: "最新帖子所属类型。" },
     ];
   }
 
   if (focus === "map") {
     return [
-      { label: "地点数", value: data?.metrics.mapPlaceCount ?? 0, note: "当前可见的地点数量。" },
-      { label: "最近地点", value: latestPlace, note: "最新补充的一处地点。" },
-      { label: "最近更新", value: data?.community.recentEvents.length ?? 0, note: "最近发生的站内动作。" },
+      { label: "地点数", value: data?.metrics.mapPlaceCount ?? 0, note: "本页可见的地点数。" },
+      { label: "最近地点", value: latestPlace, note: "最近补充的一处地点。" },
+      { label: "最近更新", value: data?.community.recentEvents.length ?? 0, note: "站内最近的变动数。" },
     ];
   }
 
   if (focus === "notifications") {
     return [
-      { label: "待办数", value: totalTodo, note: "和你相关的事会先堆到这里。" },
-      { label: "最近提醒", value: data?.community.recentEvents.length ?? 0, note: "最近产生的更新。" },
-      { label: "AI 状态", value: "可用", note: "可以直接帮你整理提醒。" },
+      { label: "待看消息", value: totalTodo, note: "和你有关的记录。" },
+      { label: "最近提醒", value: data?.community.recentEvents.length ?? 0, note: "最近出现的更新。" },
+      { label: "AI 状态", value: "可用", note: "现在可以直接整理通知。" },
     ];
   }
 
@@ -328,14 +328,14 @@ function getFocusSignals(focus: ButlerFocusKey, data: DashboardDigest | null): B
     return [
       { label: "个人待办", value: totalTodo, note: "你现在要处理的事。" },
       { label: "未答问题", value: data?.todo?.unansweredMyQuestions ?? 0, note: "还在等回复的问题。" },
-      { label: "待看申请", value: data?.todo?.pendingReceivedApplications ?? 0, note: "还没处理完的申请。" },
+      { label: "待看申请", value: data?.todo?.pendingReceivedApplications ?? 0, note: "还没处理的申请。" },
     ];
   }
 
   if (focus === "admin") {
     return [
-      { label: "处理记录", value: data?.community.moderation?.auditCount ?? 0, note: "当前可见的记录数。" },
-      { label: "隐藏活动", value: data?.community.moderation?.hiddenActivities ?? 0, note: "现在处于隐藏状态的活动。" },
+      { label: "处理记录", value: data?.community.moderation?.auditCount ?? 0, note: "本页可见的记录数。" },
+      { label: "隐藏活动", value: data?.community.moderation?.hiddenActivities ?? 0, note: "目前处于隐藏状态的活动。" },
       {
         label: "删改内容",
         value: (data?.community.moderation?.deletedQuestions ?? 0) + (data?.community.moderation?.deletedAnswers ?? 0),
@@ -346,33 +346,33 @@ function getFocusSignals(focus: ButlerFocusKey, data: DashboardDigest | null): B
 
   if (focus === "auth") {
     return [
-      { label: "可用入口", value: 5, note: "登录后可直接使用的主要页面。" },
-      { label: "AI 助手", value: "已就绪", note: "登录后可以直接继续问。" },
-      { label: "工作台", value: "等待开启", note: "登录后会自动出现。" },
+      { label: "常用页面", value: 5, note: "登录后最常去的几个页面。" },
+      { label: "AI 助手", value: "已就绪", note: "登录后可以直接提问。" },
+      { label: "个人页面", value: "待开启", note: "登录后会自动显示。" },
     ];
   }
 
   if (focus === "ai") {
     return [
-      { label: "问题", value: data?.metrics.questionCount ?? 0, note: "会作为回答参考。" },
-      { label: "活动", value: data?.metrics.activityCount ?? 0, note: "会一起参与判断。" },
-      { label: "搭子", value: data?.metrics.partnerPostCount ?? 0, note: "也会进入上下文。" },
+      { label: "问题", value: data?.metrics.questionCount ?? 0, note: "回答时会参考这些内容。" },
+      { label: "活动", value: data?.metrics.activityCount ?? 0, note: "活动信息也会一起参考。" },
+      { label: "搭子", value: data?.metrics.partnerPostCount ?? 0, note: "本次回答也会纳入搭子内容。" },
     ];
   }
 
   return [
     {
-      label: "内容总量",
+      label: "内容数",
       value:
         (data?.metrics.questionCount ?? 0) +
         (data?.metrics.answerCount ?? 0) +
         (data?.metrics.activityCount ?? 0) +
         (data?.metrics.partnerPostCount ?? 0) +
         (data?.metrics.mapPlaceCount ?? 0),
-      note: "现在首页能看到的内容规模。",
+      note: "首页能看到的内容总数。",
     },
-    { label: "个人待办", value: totalTodo, note: "登录后会自动汇总到这里。" },
-    { label: "热门标签", value: hotTag, note: "今天讨论度最高的话题。" },
+    { label: "个人待办", value: totalTodo, note: "和你有关的事。" },
+    { label: "常用标签", value: hotTag, note: "最近常出现的标签。" },
   ];
 }
 
@@ -441,7 +441,7 @@ export function AiButlerPanel({ viewer }: { viewer: Viewer }) {
         </div>
         <span className={status?.enabled ? "ai-butler-status ai-butler-status-online" : "ai-butler-status"}>
           <Bot size={14} strokeWidth={2.1} />
-          {status?.enabled ? status.model : "等待接入"}
+          {status?.enabled ? status.model : "未连接"}
         </span>
       </div>
 
@@ -459,17 +459,17 @@ export function AiButlerPanel({ viewer }: { viewer: Viewer }) {
         {loading ? (
           <>
             <LoaderCircle size={14} className="spin" />
-            <span>正在整理当前页面的内容...</span>
+            <span>正在读取页面内容...</span>
           </>
         ) : activeViewer ? (
           <>
             <CheckCircle2 size={14} strokeWidth={2.1} />
-            <span>已结合你的当前账号和待办来给建议。</span>
+            <span>已带入你的通知和记录。</span>
           </>
         ) : (
           <>
             <Compass size={14} strokeWidth={2.1} />
-            <span>现在先给你全站建议，登录后会再带上个人内容。</span>
+            <span>未登录时按站内公开内容回答。</span>
           </>
         )}
       </div>

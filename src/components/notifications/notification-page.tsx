@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -144,7 +144,7 @@ export function NotificationPage() {
         setData(result);
 
         if (showRefreshNotice) {
-          showSuccess("通知列表已刷新");
+          showSuccess("通知列表已刷新。");
         }
       } catch (error) {
         showError((error as Error).message);
@@ -186,17 +186,17 @@ export function NotificationPage() {
       {
         title: "本页通知",
         value: data?.items.length ?? 0,
-        description: "当前分页加载到的通知数量。",
+        description: "这一页已经加载的通知数。",
       },
       {
         title: "未读通知",
         value: unreadCount,
-        description: "便于快速处理通知提醒和已读状态。",
+        description: "还没读过的通知数。",
       },
       {
-        title: "当前筛选结果",
+        title: "筛选结果",
         value: filteredItems.length,
-        description: "结合类型和关键词筛选后的可见结果。",
+        description: "筛选后剩下的通知数。",
       },
     ],
     [data?.items.length, filteredItems.length, unreadCount],
@@ -237,23 +237,21 @@ export function NotificationPage() {
     <main className="page-panel notification-page">
       <section className="hero-banner hero-banner-compact">
         <div className="hero-copy">
-          <span className="hero-kicker">通知中枢</span>
+          <span className="hero-kicker">通知</span>
           <h1 className="page-title">站内通知</h1>
-          <p className="page-subtitle">
-            把问答、活动、搭子和地图提醒收成一个更清晰的消息中心。
-          </p>
+          <p className="page-subtitle">回答、报名、申请和地图消息都会在这里。</p>
         </div>
         <div className="hero-side-card">
           <div className="hero-side-head">
             <Bell size={18} strokeWidth={2.1} />
-            <span>通知操作</span>
+            <span>常用操作</span>
           </div>
           <div className="hero-action-grid">
             <Link href="/settings/notifications" className="hero-action-card">
               <BellRing size={18} strokeWidth={2.1} />
               <div>
                 <strong>通知设置</strong>
-                <p>前往独立页面管理邮件同步与分类订阅</p>
+                <p>管理邮件提醒和订阅分类</p>
               </div>
             </Link>
             <button className="secondary" type="button" onClick={() => void load(true)} disabled={loading}>
@@ -269,24 +267,24 @@ export function NotificationPage() {
       <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
 
       <SceneShowcase
-        eyebrow="消息总览"
-        title="重要提醒先到位，次要消息不过载"
-        description="你只需要关注真正需要处理的事，其他提醒保持克制但不遗漏。"
+        eyebrow="通知"
+        title="最近的消息"
+        description="未读、报名变化和申请结果都在这里。"
         imageSrc={campusMedia.notificationScene.imageSrc}
         imageAlt={campusMedia.notificationScene.imageAlt}
-        chips={["未读优先", "批量已读", "分类筛选", "邮件同步"]}
+        chips={["未读", "报名消息", "申请结果", "邮件提醒"]}
         stats={[
-          { label: "本页通知", value: data?.items.length ?? 0, note: "当前分页已加载的通知数量" },
-          { label: "未读通知", value: unreadCount, note: "优先处理的提醒规模" },
-          { label: "筛选结果", value: filteredItems.length, note: "结合类型与关键词后的当前可见结果" },
+          { label: "本页通知", value: data?.items.length ?? 0, note: "这一页已经加载的通知数。" },
+          { label: "未读通知", value: unreadCount, note: "还没读过的通知。" },
+          { label: "筛选结果", value: filteredItems.length, note: "筛选后还在显示的通知。" },
         ]}
       />
 
       <section className="dashboard-grid-two">
         <AiPresenceBanner
-          title="AI 可以先帮你读一遍通知"
-          description="如果不想逐条翻消息，可以先让 AI 帮你拎出重点。"
-          bullets={["先看重要提醒", "顺手整理待办", "少一点来回翻找"]}
+          title="通知可以交给 AI 整理"
+          description="不想一条条翻时，可以先生成摘要。"
+          bullets={["整理未读", "列出待办", "跳过次要消息"]}
           actionHref="/ai"
           actionLabel="打开 AI 助手"
         />
@@ -296,10 +294,10 @@ export function NotificationPage() {
       <NotificationSettingsPanel
         id="notification-preferences"
         title="通知设置"
-        description="提醒订阅和邮件同步已经独立出去，你也可以直接在这里顺手调整。"
+        description="提醒订阅和邮件同步已经独立出去，这里也能直接调整。"
         action={
           <Link href="/settings/notifications" className="inline-link">
-            打开独立设置页
+            打开设置页
           </Link>
         }
       />
@@ -307,8 +305,8 @@ export function NotificationPage() {
       <section className="list page-section">
         <div className="section-head">
           <div>
-            <h2>通知总览</h2>
-            <p className="meta">先看有多少消息，再决定要不要继续筛一层。</p>
+            <h2>通知数量</h2>
+            <p className="meta">这里会列出未读和筛选结果。</p>
           </div>
         </div>
         <div className="stat-grid">
@@ -326,7 +324,7 @@ export function NotificationPage() {
         <div className="section-head">
           <div>
             <h2>筛选条件</h2>
-            <p className="meta">按类型和关键词缩小范围，会更快找到想看的那条。</p>
+            <p className="meta">按类型和关键词筛选。</p>
           </div>
         </div>
         <div className="filter-grid">
@@ -359,7 +357,7 @@ export function NotificationPage() {
         <div className="chip-group">
           <span className="chip-label">
             <Filter size={14} strokeWidth={2.1} />
-            类型筛选
+            类型
           </span>
           {groupOptions.map((option) => (
             <button
@@ -379,18 +377,14 @@ export function NotificationPage() {
               setOnlyUnread((value) => !value);
             }}
           >
-            {onlyUnread ? "仅未读：开启" : "仅未读：关闭"}
+            {onlyUnread ? "仅未读：开" : "仅未读：关"}
           </button>
         </div>
       </section>
 
       <section className="list page-section">
         {loading && !data ? (
-          <StatePanel
-            variant="loading"
-            title="正在加载通知数据"
-            description="加载完成后可以继续筛选，也可以顺手标记已读。"
-          />
+          <StatePanel variant="loading" title="正在读取通知" description="加载完成后就可以筛选或标记已读。" />
         ) : (
           filteredItems.map((item) => {
             const meta = getNotificationMeta(item.type);
@@ -436,11 +430,11 @@ export function NotificationPage() {
         {!loading && filteredItems.length === 0 && (
           <StatePanel
             variant="empty"
-            title={data?.items.length ? "当前筛选条件下没有通知" : "当前暂无通知"}
+            title={data?.items.length ? "这个筛选下没有通知" : "现在还没有通知"}
             description={
               data?.items.length
-                ? "可以尝试切换类型筛选、关闭仅未读或清空关键词。"
-                : "当你收到回答、搭子申请、活动报名或地图评价时，会在这里集中提醒。"
+                ? "换个类型、关闭仅未读，或者清空关键词试试。"
+                : "有回答、报名或申请变化时，会在这里提醒。"
             }
             actions={
               data?.items.length ? undefined : (

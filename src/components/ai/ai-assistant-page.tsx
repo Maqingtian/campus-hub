@@ -45,56 +45,56 @@ function getFocusLabel(focus: string | null) {
 
 function getQuickPrompts(focus: string | null) {
   const generic = [
-    "结合当前站内内容，帮我看看今天最值得先做什么。",
-    "最近校园里哪些话题更热，适合继续关注？",
-    "如果我想更快融入社区，应该先从哪些入口开始？",
+    "今天该看哪些内容",
+    "最近有哪些新问题和新活动",
+    "刚进站里，先去哪个入口",
   ];
 
   if (focus === "questions") {
     return [
-      "帮我找出现在最值得先回答的问题。",
-      "根据当前标签，推荐几个值得继续聊的话题。",
-      "从提问质量来看，哪些信息还可以补得更清楚？",
+      "哪些问题还没有回复",
+      "按标签列出最近讨论多的问题",
+      "哪些提问信息还没写全",
     ];
   }
 
   if (focus === "activities") {
     return [
-      "根据当前活动安排，帮我看看哪些活动更值得先关注。",
-      "如果想让活动页更热闹一些，下一批活动适合补什么方向？",
-      "哪些活动信息还可以写得更清楚，方便大家报名？",
+      "哪些活动还在报名",
+      "列出这周开始且报名较多的活动",
+      "哪些活动信息还没写完整",
     ];
   }
 
   if (focus === "partners") {
     return [
-      "根据当前搭子需求，帮我看看哪些方向最值得继续发。",
-      "如果我想重点发展快递代取和学习辅导，需求该怎么写更清楚？",
-      "从现在的申请情况看，哪些需求最需要尽快处理？",
+      "哪些帖子申请多还没处理完",
+      "快递代取和学习辅导最近多不多",
+      "哪些帖子现在最该处理",
     ];
   }
 
   if (focus === "map") {
     return [
-      "根据当前地图内容，帮我整理下一批值得补充的地点。",
-      "校园地图里还有哪些服务点最值得补上？",
-      "如果想让地图更好用，现在最该补哪类信息？",
+      "哪些地点的说明还不够",
+      "最近补了哪些新地点和评价",
+      "地图里还缺哪类地点",
     ];
   }
 
   if (focus === "notifications") {
     return [
-      "请把我现在最要紧的提醒整理成一份待办。",
-      "如果想让通知更清爽一点，现在最适合怎么调？",
-      "帮我看看哪些消息可以晚点再看。",
+      "最近哪些通知最要紧",
+      "哪些消息可以晚点看",
+      "把通知整理成待办",
     ];
   }
 
   if (focus === "workspace") {
     return [
-      "根据我的工作台内容，帮我排一下今天先做什么。",
-      "如果我现在只有半小时，最适合先处理哪几件事？",
-      "把我的待办压缩成一个更容易执行的顺序。",
+      "今天先处理什么",
+      "半小时内先做哪几件事",
+      "把待办按顺序列出来",
     ];
   }
 
@@ -103,10 +103,10 @@ function getQuickPrompts(focus: string | null) {
 
 function getFocusDescription(focus: string | null) {
   if (!focus) {
-    return "你可以直接问我下一步做什么、看什么，或者让帮你先理一遍。";
+    return "可提问问题、活动、搭子、通知和待办。";
   }
 
-  return `我会优先结合 ${getFocusLabel(focus)} 的内容来回答。`;
+  return `回答会优先参考 ${getFocusLabel(focus)} 页面的相关内容。`;
 }
 
 export function AiAssistantPage() {
@@ -121,7 +121,7 @@ export function AiAssistantPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: "我是 Campus Hub 的 AI 助手。你可以直接问我接下来先做什么，或者让我先帮你理一遍。",
+      content: "可直接提问，也可以点下面的快捷问题开始。",
     },
   ]);
   const [input, setInput] = useState("");
@@ -228,7 +228,7 @@ export function AiAssistantPage() {
         <div className="ai-hero-copy">
           <span className="viewer-role viewer-role-neutral">
             <Sparkles size={14} strokeWidth={2.1} />
-            {focus ? `${getFocusLabel(focus)}已接入` : "全站内容已接入"}
+            {focus ? `${getFocusLabel(focus)}内容已接入` : "全站内容已接入"}
           </span>
           <h1 className="page-title">AI 助手</h1>
           <p className="meta">{getFocusDescription(focus)}</p>
@@ -236,9 +236,7 @@ export function AiAssistantPage() {
         <div className="ai-status-card">
           <p className="ai-status-label">当前模型</p>
           <strong>{status?.model ?? "deepseek-chat"}</strong>
-          <p className="meta">
-            {status?.enabled ? "可以直接开始提问。" : "AI 服务暂时不可用。"}
-          </p>
+          <p className="meta">{status?.enabled ? "现在可以直接提问。" : "AI 服务暂时不可用。"}</p>
         </div>
       </section>
 
@@ -249,9 +247,9 @@ export function AiAssistantPage() {
           <div className="ai-section-head">
             <div className="dashboard-heading-with-icon">
               <Bot size={18} />
-              <h2>开始聊聊</h2>
+              <h2>对话</h2>
             </div>
-            <p className="meta">适合问下一步、看重点，或者先让 AI 帮你捋一遍。</p>
+            <p className="meta">可直接提问，也可用下面的快捷问题起步。</p>
           </div>
 
           <div className="ai-message-list">
@@ -267,7 +265,7 @@ export function AiAssistantPage() {
             {loading ? (
               <article className="ai-message ai-message-assistant">
                 <span className="ai-message-role">AI 助手</span>
-                <p>正在整理内容并生成回复...</p>
+                <p>正在生成回复...</p>
               </article>
             ) : null}
           </div>
@@ -276,13 +274,13 @@ export function AiAssistantPage() {
             <textarea
               value={input}
               onChange={(event) => setInput(event.target.value)}
-              placeholder="例如：根据当前搭子需求，告诉我先看哪几条更合适。"
+              placeholder="例如：把最近的搭子申请按紧急程度列出来"
               disabled={loading}
             />
             <div className="ai-composer-actions">
               <button type="submit" disabled={loading || input.trim().length === 0}>
                 <SendHorizonal size={16} />
-                {loading ? "生成中..." : "发送给 AI"}
+                {loading ? "生成中..." : "发送"}
               </button>
             </div>
           </form>
@@ -292,7 +290,7 @@ export function AiAssistantPage() {
           <section className="dashboard-highlight-card">
             <div className="dashboard-heading-with-icon">
               <Sparkles size={18} />
-              <h2>快捷提问</h2>
+              <h2>快捷问题</h2>
             </div>
             <div className="ai-quick-grid">
               {quickPrompts.map((item) => (
@@ -306,7 +304,7 @@ export function AiAssistantPage() {
           <section className="dashboard-highlight-card">
             <div className="dashboard-heading-with-icon">
               <WandSparkles size={18} />
-              <h2>当前参考内容</h2>
+              <h2>参考范围</h2>
             </div>
             {contextDigest ? (
               <div className="ai-context-grid">
@@ -328,7 +326,7 @@ export function AiAssistantPage() {
                 </div>
               </div>
             ) : (
-              <p className="meta">发起一次对话后，这里会显示 AI 当前参考的内容规模。</p>
+              <p className="meta">提问后，这里会显示本次回答参考的内容数量。</p>
             )}
           </section>
 
@@ -346,7 +344,7 @@ export function AiAssistantPage() {
                 ))}
               </div>
             ) : (
-              <p className="meta">AI 回答后，这里会给你几条顺手就能继续追问的方向。</p>
+              <p className="meta">回复生成后，这里会给出几条可继续追问的方向。</p>
             )}
           </section>
         </aside>

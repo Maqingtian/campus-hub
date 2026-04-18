@@ -127,8 +127,8 @@ export function QuestionNewForm() {
     <main className="page-panel">
       <CreationStudio
         eyebrow="问题发布"
-        title="把一个模糊念头，整理成值得被认真回答的问题"
-        description="提问页不只负责提交内容，也负责帮你把场景、背景和标签一次说清。标题要短，正文要实，标签要准。"
+        title="把问题写清楚"
+        description="把场景、背景和标签写完整，别人更容易回答。"
         imageSrc={campusMedia.questionCreate.imageSrc}
         imageAlt={campusMedia.questionCreate.imageAlt}
         pills={["场景聚焦", "正文补全", "标签策略", "AI 帮写"]}

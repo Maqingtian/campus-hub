@@ -422,9 +422,9 @@ export function QuestionDetailPage() {
               )}
 
               <AiPresenceBanner
-                title="AI 已接住这条讨论"
-                description="它会先帮你理清重点，再生成一版更自然的回答草稿。"
-                bullets={["先提炼讨论重点", "提示还可以补什么", "一键生成回答草稿"]}
+                title="AI 可整理这条讨论"
+                description="可提炼重点，也可生成回答草稿。"
+                bullets={["提炼讨论重点", "提示还缺什么", "生成回答草稿"]}
                 actionHref="/ai"
                 actionLabel="打开 AI 助手"
               />
@@ -548,7 +548,7 @@ export function QuestionDetailPage() {
                   <div className="detail-mini-item">
                     <span>回答数量</span>
                     <strong>{answerCountText}</strong>
-                    <p>回答越多，越适合先看别人已经聊到了哪里。</p>
+                    <p>回答越多，越适合先看看讨论已经聊到哪一步。</p>
                   </div>
                 </div>
               </section>

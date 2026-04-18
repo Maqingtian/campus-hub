@@ -47,7 +47,7 @@ export function AdminReportCard() {
         </button>
       </div>
 
-      <p className="meta">把最近的删改、隐藏、审计和账号状态整理成一版更容易过目的摘要。</p>
+      <p className="meta">把最近的删改、隐藏、审计和账号状态整理成一段摘要。</p>
       <ErrorBanner message={error} />
 
       {data ? (
@@ -63,7 +63,7 @@ export function AdminReportCard() {
 
           {data.highlights.length > 0 && (
             <div className="list">
-              <p className="meta">值得留意</p>
+              <p className="meta">本次摘要</p>
               <ul className="ai-tip-list">
                 {data.highlights.map((item) => (
                   <li key={item}>{item}</li>
@@ -84,7 +84,7 @@ export function AdminReportCard() {
           )}
         </div>
       ) : (
-        <p className="meta">点一下按钮，我会先把最近内容过一遍，再生成一版简短摘要。</p>
+        <p className="meta">点一下按钮，这里会生成一版简短摘要。</p>
       )}
     </article>
   );

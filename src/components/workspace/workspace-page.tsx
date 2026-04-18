@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -188,25 +188,25 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
             {
               title: "我的问题",
               value: data.myQuestions.length,
-              description: "继续跟进你发过的问题和收到的回答。",
+              description: "继续看自己发过的问题和收到的回答。",
               icon: MessageSquareText,
             },
             {
               title: "我组织的活动",
               value: data.myOrganizedActivities.length,
-              description: "查看发布、报名与可见性变化。",
+              description: "查看报名和可见性变化。",
               icon: CalendarRange,
             },
             {
-              title: "我发出的搭子申请",
+              title: "搭子申请",
               value: data.myPartnerApplications.length,
-              description: "看看自己申请过的需求现在走到哪一步了。",
+              description: "看看自己申请过的需求现在到哪一步。",
               icon: UsersRound,
             },
             {
-              title: "我的地图地点",
+              title: "我的地点",
               value: data.myMapPlaces.length,
-              description: "可直接展示地图标记与文本定位效果。",
+              description: "自己添加的地图标记都在这里。",
               icon: MapPinned,
             },
           ]
@@ -266,11 +266,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      showSuccess(
-        data.accountSettings.hasPasswordLogin
-          ? "密码已更新"
-          : "邮箱密码已设置，可直接使用邮箱登录",
-      );
+      showSuccess(data.accountSettings.hasPasswordLogin ? "密码已更新" : "邮箱密码已设置，可直接使用邮箱登录");
     } catch (err) {
       showError((err as Error).message);
     } finally {
@@ -284,29 +280,27 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
         <div className="hero-copy">
           <span className="hero-kicker">我的空间</span>
           <h1 className="page-title">我的工作台</h1>
-          <p className="page-subtitle">
-            把我发布、我参与和我待处理的事情集中到一个真正能推进事务的工作台。
-          </p>
+          <p className="page-subtitle">问题、活动、申请和账号设置都在这里。</p>
           <FeedbackBanner type={feedback?.type ?? "info"} message={feedback?.message ?? null} />
         </div>
         <div className="hero-side-card">
           <div className="hero-side-head">
             <ClipboardList size={18} strokeWidth={2.1} />
-            <span>工作台操作</span>
+            <span>常用操作</span>
           </div>
           <div className="hero-action-grid">
             <Link href="/questions/new" className="hero-action-card">
               <MessageSquareText size={18} strokeWidth={2.1} />
               <div>
                 <strong>继续提问</strong>
-                <p>继续扩展讨论</p>
+                <p>去发新的问题</p>
               </div>
             </Link>
             <Link href="/partners/new" className="hero-action-card">
               <UsersRound size={18} strokeWidth={2.1} />
               <div>
-                <strong>发布搭子需求</strong>
-                <p>招募合适的协作伙伴</p>
+                <strong>发布搭子</strong>
+                <p>去发新的招募</p>
               </div>
             </Link>
           </div>
@@ -318,24 +312,20 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
 
       <SceneShowcase
         eyebrow="个人中心"
-        title="把个人动态、待办和账号能力收进一处"
-        description="从问题、活动到搭子申请和通知设置，所有与我相关的动作都能在这里完成。"
+        title="和我有关的记录"
+        description="问题、活动、申请和通知设置都集中在这里。"
         imageSrc={campusMedia.workspaceScene.imageSrc}
         imageAlt={campusMedia.workspaceScene.imageAlt}
-        chips={["账号安全", "个人待办", "活动与搭子", "AI 简报"]}
+        chips={["账号安全", "个人待办", "活动和搭子", "AI 简报"]}
         stats={[
-          { label: "我的问题", value: data?.myQuestions.length ?? 0, note: "继续跟进回答和讨论进展" },
-          { label: "我组织的活动", value: data?.myOrganizedActivities.length ?? 0, note: "查看报名与可见性变化" },
-          { label: "搭子申请", value: data?.myPartnerApplications.length ?? 0, note: "从用户视角观察审核流转" },
+          { label: "我的问题", value: data?.myQuestions.length ?? 0, note: "看看回答和讨论进展。" },
+          { label: "我组织的活动", value: data?.myOrganizedActivities.length ?? 0, note: "报名和可见性变化都在这。" },
+          { label: "搭子申请", value: data?.myPartnerApplications.length ?? 0, note: "自己的申请状态会直接显示。" },
         ]}
       />
 
       {loading && !data && (
-        <StatePanel
-          variant="loading"
-          title="正在加载工作台数据"
-          description="正在读取你发布、报名、申请和地图记录的最新状态。"
-        />
+        <StatePanel variant="loading" title="正在加载工作台" description="正在读取你最近的记录。" />
       )}
 
       {loginRequired && !data && (
@@ -366,9 +356,9 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
           <section className="dashboard-grid-two">
             <WorkspaceBriefCard />
             <AiPresenceBanner
-              title="AI 可以先帮你排个顺序"
-              description="如果不知道先做哪件事，可以先让 AI 帮你把今天的重点拎出来。"
-              bullets={["先整理待办", "给出下一步建议", "少一点来回翻找"]}
+              title="今天先处理什么"
+              description="待办、申请和报名可以先整理成一份顺序。"
+              bullets={["整理待办", "列出顺序", "少翻几页"]}
               actionHref="/ai"
               actionLabel="打开 AI 助手"
             />
@@ -378,7 +368,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
             <div className="section-head">
               <div>
                 <h2>个人摘要</h2>
-                <p className="meta">先看哪些内容已经和你有关，再决定去哪继续处理。</p>
+                <p className="meta">这里列的是和你有关的记录。</p>
               </div>
             </div>
             <div className="feature-grid">
@@ -405,7 +395,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>账号与安全</h3>
-                  <p className="meta">查看通知偏好摘要，并管理邮箱密码登录与账号安全。</p>
+                  <p className="meta">查看通知偏好，并管理邮箱密码登录。</p>
                 </div>
                 <span className="viewer-role viewer-role-neutral">
                   <BellRing size={14} strokeWidth={2.1} />
@@ -442,10 +432,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                     <strong>通知偏好</strong>
                     <p className="meta">
                       {accountSettings.emailNotificationsEnabled ? "邮件同步已开启" : "邮件同步已关闭"} | 已启用分类：
-                      {
-                        Object.values(accountSettings.emailNotificationPreferences).filter(Boolean)
-                          .length
-                      }
+                      {Object.values(accountSettings.emailNotificationPreferences).filter(Boolean).length}
                       /5
                     </p>
                   </div>
@@ -469,9 +456,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                         autoComplete="current-password"
                       />
                     ) : (
-                      <p className="meta">
-                        当前账号尚未启用邮箱密码登录。设置密码后，可直接使用当前邮箱登录。
-                      </p>
+                      <p className="meta">当前账号还没有启用邮箱密码登录。设置密码后，可直接用邮箱登录。</p>
                     )}
 
                     <label htmlFor="new-password">新密码</label>
@@ -496,11 +481,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
 
                     <div className="row">
                       <button type="button" onClick={onSubmitPassword} disabled={passwordSubmitting || !accountSettings.email}>
-                        {passwordSubmitting
-                          ? "提交中..."
-                          : accountSettings.hasPasswordLogin
-                            ? "更新密码"
-                            : "设置邮箱密码"}
+                        {passwordSubmitting ? "提交中..." : accountSettings.hasPasswordLogin ? "更新密码" : "设置邮箱密码"}
                       </button>
                     </div>
                   </div>
@@ -512,11 +493,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                   </div>
                 </>
               ) : (
-                <StatePanel
-                  variant="empty"
-                  title="账号设置暂不可用"
-                  description="当前未读取到账号设置，请刷新页面后重试。"
-                />
+                <StatePanel variant="empty" title="账号设置暂不可用" description="当前未读取到账号设置，请刷新页面后重试。" />
               )}
             </article>
 
@@ -524,7 +501,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>我发布的问题</h3>
-                  <p className="meta">最近 5 条，便于跟进提问与回答反馈。</p>
+                  <p className="meta">最近 5 条。</p>
                 </div>
                 <Link href="/questions/new">继续提问</Link>
               </div>
@@ -538,7 +515,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                 <StatePanel
                   variant="empty"
                   title="还没有发布问题"
-                  description="发出第一条问题后，这里会开始沉淀你的提问与互动记录。"
+                  description="发出第一条问题后，这里就会显示出来。"
                   actionLabel="去发布问题"
                   actionHref="/questions/new"
                 />
@@ -549,7 +526,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>我组织的活动</h3>
-                  <p className="meta">查看活动隐藏、报名和取消报名状态。</p>
+                  <p className="meta">查看报名和可见性变化。</p>
                 </div>
                 <Link href="/activities/new">发布活动</Link>
               </div>
@@ -565,7 +542,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                 <StatePanel
                   variant="empty"
                   title="还没有发布活动"
-                  description="创建一个活动后，可继续查看报名和可见性变化。"
+                  description="创建一个活动后，这里会显示报名和可见性变化。"
                   actionLabel="去发布活动"
                   actionHref="/activities/new"
                 />
@@ -576,7 +553,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>我报名的活动</h3>
-                  <p className="meta">展示用户参与视角下的活动状态变化。</p>
+                  <p className="meta">看看自己报过哪些活动。</p>
                 </div>
                 <Link href="/activities">浏览活动</Link>
               </div>
@@ -592,7 +569,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                 <StatePanel
                   variant="empty"
                   title="还没有报名活动"
-                  description="到活动列表报名一个活动后，这里会同步显示参与状态。"
+                  description="到活动列表报名一个活动后，这里会同步显示状态。"
                   actionLabel="去活动页"
                   actionHref="/activities"
                 />
@@ -603,7 +580,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>我发布的搭子需求</h3>
-                  <p className="meta">查看申请量、审核量与招募状态变化。</p>
+                  <p className="meta">查看申请量和招募状态。</p>
                 </div>
                 <Link href="/partners/new">发布搭子</Link>
               </div>
@@ -620,7 +597,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                 <StatePanel
                   variant="empty"
                   title="还没有发布搭子需求"
-                  description="发出第一条需求后，这里就会开始留下你的协作记录。"
+                  description="发出第一条需求后，这里就会留下申请记录。"
                   actionLabel="去发布搭子"
                   actionHref="/partners/new"
                 />
@@ -631,7 +608,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>我发出的搭子申请</h3>
-                  <p className="meta">在这里就能看到申请现在走到哪一步了。</p>
+                  <p className="meta">申请到了哪一步，这里会直接显示。</p>
                 </div>
                 <Link href="/partners">查看需求</Link>
               </div>
@@ -647,7 +624,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                 <StatePanel
                   variant="empty"
                   title="还没有发出搭子申请"
-                  description="可以从搭子列表挑选合适需求，逐步建立你的校园协作记录。"
+                  description="去搭子列表挑一个合适的需求后，这里会显示申请状态。"
                   actionLabel="去搭子列表"
                   actionHref="/partners"
                 />
@@ -658,7 +635,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
               <div className="section-head section-head-compact">
                 <div>
                   <h3>我添加的地图地点</h3>
-                  <p className="meta">支持地图点位与食堂窗口两种定位方式。</p>
+                  <p className="meta">地图点位和食堂窗口都会显示在这里。</p>
                 </div>
                 <Link href="/map">继续标记</Link>
               </div>
@@ -674,7 +651,7 @@ export function WorkspacePage({ initialLoggedIn }: WorkspacePageProps) {
                 <StatePanel
                   variant="empty"
                   title="还没有添加地图地点"
-                  description="可以在校园地图中添加地点和评价，逐步完善地点信息。"
+                  description="在校园地图里添加地点后，这里会显示出来。"
                   actionLabel="前往校园地图"
                   actionHref="/map"
                 />

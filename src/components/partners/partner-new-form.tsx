@@ -112,11 +112,11 @@ export function PartnerNewForm() {
     <main className="page-panel">
       <CreationStudio
         eyebrow="搭子发布"
-        title="把一条招募帖，整理成更容易被信任也更容易被回应的协作邀请"
-        description="搭子页最重要的不是情绪，而是预期清晰。招募目标、时间安排、集合点和联系方法都应该一眼说透。"
+        title="把招募帖写清楚"
+        description="目标、时间、集合点和联系方法都要写明白。"
         imageSrc={campusMedia.partnerCreate.imageSrc}
         imageAlt={campusMedia.partnerCreate.imageAlt}
-        pills={["招募目标", "协作节奏", "集合方式", "联系说明"]}
+        pills={["招募目标", "时间安排", "集合方式", "联系说明"]}
         cues={[
           {
             icon: <UsersRound size={18} strokeWidth={2.1} />,

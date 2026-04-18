@@ -186,20 +186,20 @@ export function ActivityListPage() {
   return (
     <main className="page-panel">
       <ModuleHero
-        eyebrow="活动广场"
-        title="让每一场校园活动都更容易被看见"
-        description="时间、地点、人数和报名状态，一眼就能看明白。"
+        eyebrow="活动列表"
+        title="最近的活动"
+        description="时间、地点和报名人数都写在列表里。"
         artSrc={campusMedia.activityListHero.imageSrc}
         artAlt={campusMedia.activityListHero.imageAlt}
-        chips={["状态清晰", "报名直接", "容量可见", "安排更顺手"]}
+        chips={["开始时间", "活动地点", "报名人数", "活动状态"]}
         stats={[
-          { label: "内容节奏", value: "发现到报名", note: "看见后就能立刻参加。" },
-          { label: "状态区分", value: "未开始 / 进行中 / 已结束", note: "不用点进详情也能先判断。" },
-          { label: "关注重点", value: "时间与人数", note: "先看合不合适，再决定去不去。" },
+          { label: "卡片信息", value: "时间和地点", note: "出发前要看的信息都在这。" },
+          { label: "报名人数", value: "人数可见", note: "报名多少人，卡片上直接写明。" },
+          { label: "活动状态", value: "未开始 / 进行中 / 已结束", note: "现在是否还能参加，可以直接判断。" },
         ]}
         highlights={[
-          { label: "当前状态", value: statusFilter === "ALL" ? "全部活动" : formatActivityStatus(statusFilter) },
-          { label: "当前分页", value: `${data?.page ?? page} / ${totalPages}` },
+          { label: "筛选条件", value: statusFilter === "ALL" ? "全部活动" : formatActivityStatus(statusFilter) },
+          { label: "页码", value: `${data?.page ?? page} / ${totalPages}` },
         ]}
         actions={
           <>
@@ -216,26 +216,26 @@ export function ActivityListPage() {
       />
 
       <BusinessInsightBoard
-        eyebrow="活动概览"
-        title="哪些活动更热，哪些更适合现在去"
-        description="先看报名和时间，再决定下一场去哪里。"
+        eyebrow="活动概况"
+        title="报名和开场时间"
+        description="人数多、快开始的活动会排在前面。"
         metrics={[
           {
-            label: "当前活动",
+            label: "筛选结果",
             value: filteredItems.length,
-            note: "当前筛选下能看到的活动。",
+            note: "符合筛选条件的活动数。",
             tone: "primary",
           },
           {
             label: "进行中",
             value: activitySignals.ongoingCount,
-            note: "现在就能参与的活动。",
+            note: "现在就能参加的活动。",
             tone: "sky",
           },
           {
-            label: "即将开始",
+            label: "未开始",
             value: activitySignals.upcomingCount,
-            note: "接下来值得留意的活动。",
+            note: "接下来要开始的活动。",
             tone: "accent",
           },
           {
@@ -250,53 +250,53 @@ export function ActivityListPage() {
           {
             label: "未开始",
             value: activitySignals.upcomingCount,
-            note: "还可以继续报名。",
+            note: "还在报名期内的活动。",
             tone: "accent",
           },
           {
             label: "进行中",
             value: activitySignals.ongoingCount,
-            note: "正在发生。",
+            note: "活动已经开始。",
             tone: "sky",
           },
           {
             label: "已结束",
             value: activitySignals.finishedCount,
-            note: "已经结束。",
+            note: "活动已经结束。",
             tone: "neutral",
           },
           {
             label: "快满员",
             value: activitySignals.nearFullCount,
-            note: "需要早点决定。",
+            note: "剩余名额不多。",
             tone: "primary",
           },
         ]}
-        highlightsTitle="值得先看"
+        highlightsTitle="最近几项"
         highlights={[
           {
             label: "报名最多",
-            value: activitySignals.busiestActivity?.title ?? "还没有明显热点",
+            value: activitySignals.busiestActivity?.title ?? "还没有活动",
             note: activitySignals.busiestActivity
-              ? `当前已有 ${activitySignals.busiestActivity.registeredCount} 人报名`
-              : "可以先看最近开始的活动。",
+              ? `已报名 ${activitySignals.busiestActivity.registeredCount} 人`
+              : "等下一场活动出现。",
           },
           {
             label: "最近开始",
             value: activitySignals.nextUpcoming?.title ?? "还没有即将开始的活动",
             note: activitySignals.nextUpcoming
               ? `开始时间：${formatDate(activitySignals.nextUpcoming.startAt)}`
-              : "再等等新的安排。",
+              : "等下一场活动安排。",
           },
           {
-            label: "活动地点",
+            label: "地点数",
             value: `${activitySignals.locationCount} 处`,
-            note: "当前活动分布的地点数。",
+            note: "活动分布在这些地点。",
           },
           {
-            label: "报名总量",
+            label: "报名总数",
             value: `${activitySignals.totalRegistrations} 次`,
-            note: `${activitySignals.hiddenCount} 条隐藏，${activitySignals.nearFullCount} 条快满员。`,
+            note: `${activitySignals.hiddenCount} 条已隐藏，${activitySignals.nearFullCount} 条快满员。`,
           },
         ]}
       />
@@ -306,26 +306,26 @@ export function ActivityListPage() {
       <section className="module-surface">
         <div className="section-head">
           <div>
-            <h2>筛选与浏览</h2>
-            <p className="meta">先看状态和关键词，再决定报名哪一场。</p>
+            <h2>筛选活动</h2>
+            <p className="meta">按关键词和状态缩小范围。</p>
           </div>
         </div>
 
         <div className="module-stat-ribbon">
           <article className="module-stat-card">
-            <span>活动总量</span>
+            <span>活动总数</span>
             <strong>{data?.total ?? 0}</strong>
-            <p>当前累计活动数。</p>
+            <p>全部活动数量。</p>
           </article>
           <article className="module-stat-card">
             <span>筛选结果</span>
             <strong>{filteredItems.length}</strong>
-            <p>当前可见结果。</p>
+            <p>筛选后还能看到的活动。</p>
           </article>
           <article className="module-stat-card">
             <span>快满员</span>
             <strong>{activitySignals.nearFullCount}</strong>
-            <p>现在最适合早点决定的活动。</p>
+            <p>这些活动剩余名额不多。</p>
           </article>
         </div>
 
@@ -379,11 +379,7 @@ export function ActivityListPage() {
       </section>
 
       {loading && !data ? (
-        <StatePanel
-          variant="loading"
-          title="正在加载活动"
-          description="正在同步活动列表。"
-        />
+        <StatePanel variant="loading" title="正在加载活动" description="列表马上就好。" />
       ) : null}
 
       <section className="collection-grid">
@@ -420,7 +416,7 @@ export function ActivityListPage() {
                   <Sparkles size={14} strokeWidth={2.1} />
                   {capacityText}
                 </span>
-                {item.isHidden ? <span className="collection-meta-pill">当前处于隐藏状态</span> : null}
+                {item.isHidden ? <span className="collection-meta-pill">已隐藏</span> : null}
               </div>
 
               <div className="collection-card-actions">
@@ -446,9 +442,9 @@ export function ActivityListPage() {
       {!loading && data && data.items.length === 0 ? (
         <StatePanel
           variant="empty"
-          title="这里还没有活动"
-          description="发布第一场活动后，这里就会慢慢热起来。"
-          actionLabel="去发布活动"
+          title="还没有活动"
+          description="发一场活动后，这里就会显示出来。"
+          actionLabel="发布活动"
           actionHref="/activities/new"
         />
       ) : null}
@@ -457,7 +453,7 @@ export function ActivityListPage() {
         <StatePanel
           variant="empty"
           title="没有找到符合条件的活动"
-          description="换个状态、关键词，或者回到全部活动继续看。"
+          description="换个关键词或状态试试。"
         />
       ) : null}
 

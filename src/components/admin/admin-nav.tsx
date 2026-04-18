@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const adminTabs = [
-  { href: "/admin", label: "总览" },
+  { href: "/admin", label: "概况" },
   { href: "/admin/questions", label: "问题管理" },
   { href: "/admin/answers", label: "回答管理" },
   { href: "/admin/activities", label: "活动管理" },

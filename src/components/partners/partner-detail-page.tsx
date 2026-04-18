@@ -554,9 +554,9 @@ export function PartnerDetailPage() {
               )}
 
               <AiPresenceBanner
-                title="AI 可以帮你更快完成申请沟通"
-                description="先生成一版更像真实同学沟通的申请备注，再决定是否提交。"
-                bullets={["结合招募内容生成备注", "避免模板化申请", "突出时间匹配与合作方式"]}
+                title="AI 可生成申请备注"
+                description="可按招募内容生成一版申请备注。"
+                bullets={["结合招募内容生成备注", "减少空话", "写清时间和合作方式"]}
                 actionHref="/ai"
                 actionLabel="打开 AI 助手"
               />
@@ -770,7 +770,7 @@ export function PartnerDetailPage() {
               <section className="detail-sidebar-card">
                 <div className="dashboard-heading-with-icon">
                   <UserRound size={18} strokeWidth={2.1} />
-                  <h3>协作提示</h3>
+                  <h3>申请提示</h3>
                 </div>
                 <div className="detail-mini-list">
                   <div className="detail-mini-item">
